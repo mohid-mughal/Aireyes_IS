@@ -1,0 +1,17 @@
+name: Scheduled jobs
+# Hourly work the free Vercel cron cannot do (it only runs daily).
+on:
+  schedule: [{ cron: '7 * * * *' }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    if: ${{ vars.APP_URL != '' }}
+    steps:
+      - name: Call protected job endpoints
+        env: { CRON_SECRET: '${{ secrets.CRON_SECRET }}', APP_URL: '${{ vars.APP_URL }}' }
+        run: |
+          for job in hourly-monitoring aqi-alerts plan-changes; do
+            curl -sS -f -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/v1/jobs/run/$job" -o /dev/null -w "$job %{http_code}\n"
+          done

@@ -1,0 +1,22 @@
+name: Encrypted database backup
+# Nightly logical backup of the private "app" schema, encrypted with AES-256 (gpg)
+# before it leaves the runner. Kept 7 days as a private workflow artifact.
+on:
+  schedule: [{ cron: '30 21 * * *' }]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    if: ${{ vars.BACKUP_ENABLED == 'true' }}
+    steps:
+      - name: Dump and encrypt
+        env: { DB: '${{ secrets.BACKUP_DATABASE_URL }}', PASS: '${{ secrets.BACKUP_PASSPHRASE }}' }
+        run: |
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          pg_dump "$DB" --schema=app --no-owner --no-privileges | gzip -9 > app.sql.gz
+          sha256sum app.sql.gz | cut -d' ' -f1 > app.sql.gz.sha256
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 -o "aireyes-$(date -u +%F).sql.gz.gpg" app.sql.gz
+          shred -u app.sql.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: aireyes-backup, path: 'aireyes-*.gpg', retention-days: 7 }
