@@ -23,7 +23,7 @@
 
 Airyze is a React + Express + Supabase application that shows live and historical air quality for Pakistani cities, sends personalised email alerts, runs community polls and crowd-sourced pollution reports, and uses generative AI (Gemini, Groq) for health advice, quizzes and a chatbot.
 
-A security review of the original code found **16 vulnerabilities**, five of them rated *Critical*. The most serious were:
+A security review of the original code found **16 vulnerabilities**: three rated *Critical* and three *High*. The most serious were:
 
 * **Committed secrets.** Working API keys and a Gmail app password were committed to the public repository in an example env file and design documents.
 * **No real authentication.** Login returned only a user object. Every "protected" route trusted a `user_id` chosen by the client, so any visitor could read or change any user's health profile, badges and alert settings, or make the server email any user.

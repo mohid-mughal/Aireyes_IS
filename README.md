@@ -1,6 +1,6 @@
 # Aireyes: security-hardened Airyze
 
-Aireyes is the Information Security course project built on **Airyze**, an intelligent air-quality monitoring app (React + Express + Supabase + Gmail SMTP + OpenWeather + Gemini/Groq). The original app works, but a review found 16 vulnerabilities (5 critical). Aireyes keeps every feature and fixes them.
+Aireyes is the Information Security course project built on **Airyze**, an intelligent air-quality monitoring app (React + Express + Supabase + Gmail SMTP + OpenWeather + Gemini/Groq). The original app works, but a review found 16 vulnerabilities (3 critical, 3 high). Aireyes keeps every feature and fixes them.
 
 * Full report (all six deliverables): [`docs/AIREYES_SECURITY_REPORT.md`](docs/AIREYES_SECURITY_REPORT.md)
 * Original code for comparison: branch [`baseline`](../../tree/baseline) (`git diff baseline main` shows every change)
