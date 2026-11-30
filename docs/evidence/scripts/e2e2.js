@@ -57,7 +57,7 @@ async function enableMfa(page) {
 
   // ---- bootstrap administrator (CLI only; no API path to become admin)
   const aEmail = `admin.${T}@example.test`;
-  execFileSync('node', ['-e', "require('/home/user/aireyes_is/backend/test/env.js'); require('/home/user/aireyes_is/backend/scripts/create-admin.js')"], { env: { ...process.env, ADMIN_EMAIL: aEmail, ADMIN_NAME: 'Sabahat Admin', ADMIN_PASSWORD: 'Bootstrap-Only-Pass-91' }, stdio: 'inherit' });
+  execFileSync('node', ['-e', "require('/home/user/aireyes_is/backend/test/env.js'); require('/home/user/aireyes_is/backend/scripts/create-admin.js')"], { env: { ...process.env, ADMIN_EMAIL: aEmail, ADMIN_NAME: 'AirEyes Admin', ADMIN_PASSWORD: 'Bootstrap-Only-Pass-91' }, stdio: 'inherit' });
   await signIn(admin, aEmail, 'Bootstrap-Only-Pass-91');
   await shot(admin, '13-admin-forced-password-change');
   await admin.getByLabel('Current password').fill('Bootstrap-Only-Pass-91');
@@ -71,8 +71,8 @@ async function enableMfa(page) {
   const aSecret = await enableMfa(admin);
 
   // ---- doctor registers, sets MFA, applies
-  const dEmail = `dr.saad.${T}@example.test`;
-  await register(doc, dEmail, 'Muhammad Saad', 'DOCTOR');
+  const dEmail = `dr.qureshi.${T}@example.test`;
+  await register(doc, dEmail, 'Ayaan Qureshi', 'DOCTOR');
   await signIn(doc, dEmail, PW);
   const dSecret = await enableMfa(doc);
   await doc.goto(`${BASE}/doctor`);
@@ -80,7 +80,7 @@ async function enableMfa(page) {
   await shot(doc, '15-doctor-gated-until-verified');
   await doc.goto(`${BASE}/doctor/application`);
   const fill = async (label, v) => doc.getByLabel(label).fill(v);
-  await fill('Full name (as registered)', 'Dr Muhammad Saad'); await fill('Qualifications', 'MBBS, FCPS (Pulmonology)'); await fill('Specialty', 'Pulmonology');
+  await fill('Full name (as registered)', 'Dr Ayaan Qureshi'); await fill('Qualifications', 'MBBS, FCPS (Pulmonology)'); await fill('Specialty', 'Pulmonology');
   await fill('Licence / registration number', `PMDC-${T % 100000}-P`); await fill('Registration authority', 'PMDC'); await fill('Hospital / affiliation', 'PIMS Islamabad');
   await fill('Clinic address', 'Chest Clinic, G-8 Markaz, Islamabad'); await fill('Clinic phone', '+92 51 9261170');
   await doc.getByRole('button', { name: 'Submit for review' }).click();
@@ -93,7 +93,7 @@ async function enableMfa(page) {
 
   // ---- admin verifies
   await admin.goto(`${BASE}/admin/doctors`);
-  await admin.waitForSelector('text=Dr Muhammad Saad');
+  await admin.waitForSelector('text=Dr Ayaan Qureshi');
   const sec = admin.locator('section').filter({ hasText: `PMDC-${T % 100000}-P` }).last();
   await sec.scrollIntoViewIfNeeded();
   await sec.getByPlaceholder('Reason / evidence checked (required)').fill('Licence checked on PMDC public register; name and specialty match.');
@@ -134,7 +134,7 @@ async function enableMfa(page) {
   await pat.goto(`${BASE}/reports`);
   await pat.getByRole('button', { name: 'Preview' }).click();
   await pat.waitForSelector('text=Check what the doctor will see');
-  await pat.getByLabel('Doctor').selectOption({ label: 'Dr Muhammad Saad' });
+  await pat.getByLabel('Doctor').selectOption({ label: 'Dr Ayaan Qureshi' });
   await shot(pat, '20-report-preview-and-share', true);
   await pat.getByRole('button', { name: 'Share read-only' }).click();
   await pat.waitForSelector('text=Shared for');

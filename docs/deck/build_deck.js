@@ -6,7 +6,7 @@ const pptxgen = require('pptxgenjs');
 const pres = new pptxgen();
 pres.layout = 'LAYOUT_16x9'; // 10 x 5.625 in
 pres.title = 'AirEyes: Information Security Project';
-pres.author = 'M. Mohid Mughal, Sabahat Ul Hasan, Daniyal Munib, Muhammad Saad';
+pres.author = 'Sabahat ul Hasan, M. Mohid Mughal, Danyal Munib, Ahmed Javed, Ahmad Zaheer';
 pres.theme = { headFontFace: 'Cambria', bodyFontFace: 'Calibri' };
 
 const COL = {
@@ -53,8 +53,8 @@ function image(s, name, x, y, w) {
   s.addShape(pres.shapes.OVAL, { x: 7.4, y: 1.7, w: 2.0, h: 2.0, fill: { color: COL.teal, transparency: 35 } });
   s.addText('AirEyes', { x: 0.6, y: 1.1, w: 6, h: 1.0, fontFace: H, fontSize: 54, bold: true, color: COL.white, margin: 0, isTextBox: true });
   s.addText('Securing a health-data app end to end', { x: 0.6, y: 2.1, w: 6, h: 0.6, fontFace: B, fontSize: 22, color: COL.tealLight, margin: 0, isTextBox: true });
-  s.addText('M. Mohid Mughal · Sabahat Ul Hasan · Daniyal Munib · Muhammad Saad', { x: 0.6, y: 3.9, w: 8, h: 0.35, fontFace: B, fontSize: 14, color: 'DDE4EA', margin: 0, isTextBox: true });
-  s.addText('Information Security · NUST MCS · Supervisor: Dr. Nazia Bibi · 30 November 2026', { x: 0.6, y: 4.3, w: 8.5, h: 0.35, fontFace: B, fontSize: 12, color: 'A9B4C2', margin: 0, isTextBox: true });
+  s.addText('Sabahat ul Hasan · M. Mohid Mughal · Danyal Munib · Ahmed Javed · Ahmad Zaheer', { x: 0.6, y: 3.9, w: 9, h: 0.35, fontFace: B, fontSize: 14, color: 'DDE4EA', margin: 0, isTextBox: true });
+  s.addText('Information Security · BESE-29B · NUST MCS · Supervisor: Dr. Nazia Bibi · December 2026', { x: 0.6, y: 4.3, w: 8.5, h: 0.35, fontFace: B, fontSize: 12, color: 'A9B4C2', margin: 0, isTextBox: true });
   s.addNotes('We audited an existing AQI app, rebuilt it to the full AirEyes SRS/SDD, and designed security in from the database up. Everything we claim is backed by a test or a screenshot.');
 }
 
@@ -139,16 +139,35 @@ function image(s, name, x, y, w) {
 // 7. Control architecture
 {
   const s = slide();
-  title(s, 'Every request passes ten checks');
+  title(s, 'Proposed solution: every request passes ten checks');
   const steps = ['HTTPS + HSTS', 'Headers + CSP', 'Rate limits', 'Intrusion filter', 'JWT verify', 'MFA gate', 'RBAC', 'Validation', 'RLS in DB', 'Audit chain'];
+  const tags = ['C4', 'C4', 'C1', 'C5', 'C4', 'C1', 'C2', 'C4', 'C2 · C3', 'C5'];
   steps.forEach((t, i) => {
     const col = i % 5, row = Math.floor(i / 5);
     const x = 0.5 + col * 1.85, y = 1.3 + row * 1.7;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 1.6, h: 1.0, rectRadius: 0.1, fill: { color: row === 0 ? COL.teal : COL.ink } });
-    s.addText(t, { x, y, w: 1.6, h: 1.0, fontFace: B, fontSize: 14, bold: true, color: COL.white, align: 'center', valign: 'middle', margin: 0.05, isTextBox: true });
+    s.addText([{ text: t, options: { bold: true, fontSize: 14, breakLine: true } }, { text: tags[i], options: { fontSize: 11, color: COL.tealLight } }], { x, y, w: 1.6, h: 1.0, fontFace: B, color: COL.white, align: 'center', valign: 'middle', margin: 0.05, isTextBox: true });
     if (col < 4) s.addShape(pres.shapes.LINE, { x: x + 1.62, y: y + 0.5, w: 0.2, h: 0, line: { color: '9AA6B2', width: 2, endArrowType: 'triangle' } });
   });
   s.addText('Data at rest: AES-256-GCM on 16 sensitive columns (column bound as AAD), HMAC blind indexes, Argon2id + pepper for passwords', { x: 0.5, y: 4.55, w: 9, h: 0.5, fontFace: B, fontSize: 13, italic: true, color: COL.slate, margin: 0, isTextBox: true });
+}
+
+// 7b. Five controls (Deliverable 4)
+{
+  const s = slide();
+  title(s, 'Five controls and the threats they stop');
+  const C = [
+    ['C1 Strong authentication', '12+ chars, breach check, 90-day ageing, lock after 3 tries, self-unlock, MFA', 'Stops: password guessing, stuffing, weak passwords'],
+    ['C2 Database access control', 'RBAC on every route, 70 RLS policies, patient-approved scoped links', 'Stops: unauthorised health reads, IDOR, insider admin'],
+    ['C3 Encryption + integrity', 'AES-256-GCM fields, SHA-256 on reports, watermarked PDFs', 'Stops: DB or backup leak, report tampering'],
+    ['C4 Secure sessions', '15-min JWT in memory, rotating refresh with reuse detection, CSRF, CSP', 'Stops: session hijack via XSS, CSRF, token theft'],
+    ['C5 Detect, log, alert', 'Signature + correlation IDPS, hash-chained audit, e-mail alerts', 'Detects: injection, spraying, token theft, log tampering'],
+  ];
+  C.forEach(([h, b, t], i) => {
+    const x = 0.5 + (i % 3) * 3.05, y = 1.15 + Math.floor(i / 3) * 1.95, w = 2.85, hh = 1.8;
+    card(s, x, y, w, hh, h, `${b}\n${t}`, [COL.teal, COL.teal, COL.ink, COL.ink, COL.amber][i]);
+  });
+  s.addText('Defence in depth: each layer still holds if the one before it fails. Residual risk: nothing above Medium.', { x: 6.6, y: 3.25, w: 2.9, h: 1.5, fontFace: B, fontSize: 13, italic: true, color: COL.slate, margin: 0, isTextBox: true, valign: 'top' });
 }
 
 // 8. Passwords and lockout
@@ -235,20 +254,27 @@ function image(s, name, x, y, w) {
   image(s, '10-assistant-injection-blocked', 5.15, 1.2, 4.35);
 }
 
-// 15. Demonstration
+// 15. Demonstration (Deliverable 5)
 {
   const s = slide(true);
-  title(s, 'Demonstration and evidence', true);
-  [['43 / 43', 'automated tests pass'], ['33', 'security tests'], ['0', 'dependency vulnerabilities'], ['24', 'end-to-end screenshots']].forEach(([v, l], i) => {
+  title(s, 'Demonstration: three controls tested live', true);
+  [['54 / 54', 'demo checks pass'], ['43 / 43', 'automated tests pass'], ['11', 'kinds of security event raised'], ['0', 'dependency vulnerabilities']].forEach(([v, l], i) => {
     const x = 0.5 + i * 2.3;
-    s.addText(v, { x, y: 1.2, w: 2.2, h: 0.8, fontFace: H, fontSize: 36, bold: true, color: COL.tealLight, margin: 0, isTextBox: true });
-    s.addText(l, { x, y: 2.0, w: 2.1, h: 0.5, fontFace: B, fontSize: 13, color: 'DDE4EA', margin: 0, isTextBox: true });
+    s.addText(v, { x, y: 1.1, w: 2.2, h: 0.7, fontFace: H, fontSize: 32, bold: true, color: COL.tealLight, margin: 0, isTextBox: true });
+    s.addText(l, { x, y: 1.8, w: 2.1, h: 0.4, fontFace: B, fontSize: 12, color: 'DDE4EA', margin: 0, isTextBox: true });
   });
-  s.addText('Proves', { x: 0.5, y: 2.75, w: 4.3, h: 0.4, fontFace: H, fontSize: 16, bold: true, color: COL.white, margin: 0, isTextBox: true });
-  bullets(s, ['Controls behave as specified', 'Access is enforced in the database', 'Tampering is detected'], { x: 0.5, y: 3.15, w: 4.3, h: 1.6, color: 'DDE4EA', fontSize: 13 });
-  s.addText('Does not prove', { x: 5.2, y: 2.75, w: 4.3, h: 0.4, fontFace: H, fontSize: 16, bold: true, color: COL.white, margin: 0, isTextBox: true });
-  bullets(s, ['Absence of all bugs', 'Safety against cloud-owner compromise', 'Security of the user\'s own device or e-mail'], { x: 5.2, y: 3.15, w: 4.3, h: 1.6, color: 'DDE4EA', fontSize: 13 });
-  s.addNotes('Live: aireyes-is-web.vercel.app (new) vs airyze-baseline-web.vercel.app (old). Tests run against real Postgres with production migrations.');
+  const cols = [
+    ['A. Password policy (C1)', ['Weak passwords refused', '3rd failure locks; lock doubles', 'Owner self-unlocks by e-mail code', '91-day-old password forces change']],
+    ['B. RBAC + RLS (C2)', ['Patient: 403 on admin and doctor APIs', 'Doctor without link: 0 rows, even by SQL', 'ENVIRONMENT scope hides symptoms', 'Admin: 0 health rows']],
+    ['C. Logging and alerting (C5)', ['SQLi, XSS, traversal, SSTI rejected + logged', 'Spraying on 8 accounts: 1 HIGH alert', 'Stolen refresh token: session revoked', 'Forged audit row: chain broken, CRITICAL']],
+  ];
+  cols.forEach(([h, items], i) => {
+    const x = 0.5 + i * 3.05;
+    s.addText(h, { x, y: 2.4, w: 2.9, h: 0.4, fontFace: H, fontSize: 15, bold: true, color: COL.white, margin: 0, isTextBox: true });
+    bullets(s, items, { x, y: 2.85, w: 2.9, h: 1.7, color: 'DDE4EA', fontSize: 12 });
+  });
+  s.addText('Does not prove: absence of all bugs, new attack forms, behaviour under DDoS, security of user devices or cloud-owner accounts.', { x: 0.5, y: 4.65, w: 9, h: 0.4, fontFace: B, fontSize: 12, italic: true, color: 'A9B4C2', margin: 0, isTextBox: true });
+  s.addNotes('Script: backend/scripts/demo-d5.js runs real HTTP requests and SQL as the API role on a throw-away database built from production migrations. Transcript in docs/evidence/d5-demo.');
 }
 
 // 16. Limitations
@@ -269,12 +295,12 @@ function image(s, name, x, y, w) {
 {
   const s = slide(true);
   title(s, 'Team and conclusion', true);
-  const t = [['M. Mohid Mughal', 'Lead, architecture, authentication, MFA, deployment'], ['Sabahat Ul Hasan', 'Threat modelling, admin console, audit'], ['Daniyal Munib', 'RLS, database role, encryption, backups'], ['Muhammad Saad', 'Doctor verification, linking, reports, testing']];
+  const t = [['M. Mohid Mughal (lead)', 'Architecture, authentication (policy, lockout, MFA), deployment · D6'], ['Sabahat ul Hasan', 'Asset and risk assessment, admin console, doctor verification · D1, D2'], ['Danyal Munib', 'RLS, least-privilege DB role, encryption, backups · D3'], ['Ahmed Javed', 'Sessions, CSRF, headers, validation, IDPS and alerting · D4'], ['Ahmad Zaheer', 'Linking, report protection, AI guardrails, tests and evidence · D5']];
   t.forEach(([nm, r], i) => {
-    s.addText(nm, { x: 0.5, y: 1.2 + i * 0.55, w: 2.8, h: 0.45, fontFace: H, fontSize: 15, bold: true, color: COL.white, margin: 0, isTextBox: true, valign: 'middle' });
-    s.addText(r, { x: 3.3, y: 1.2 + i * 0.55, w: 6.2, h: 0.45, fontFace: B, fontSize: 13, color: 'DDE4EA', margin: 0, isTextBox: true, valign: 'middle' });
+    s.addText(nm, { x: 0.5, y: 1.1 + i * 0.5, w: 2.8, h: 0.42, fontFace: H, fontSize: 14, bold: true, color: COL.white, margin: 0, isTextBox: true, valign: 'middle' });
+    s.addText(r, { x: 3.3, y: 1.1 + i * 0.5, w: 6.2, h: 0.42, fontFace: B, fontSize: 12, color: 'DDE4EA', margin: 0, isTextBox: true, valign: 'middle' });
   });
-  s.addText('Every trust decision moved to the server, and for health data into the database. Every threat maps to a control, and every control to a test or a screenshot.', { x: 0.5, y: 3.6, w: 9, h: 1.0, fontFace: B, fontSize: 15, italic: true, color: COL.tealLight, margin: 0, isTextBox: true });
+  s.addText('Every trust decision moved to the server, and for health data into the database. Every threat maps to a control, and every control to a test or a screenshot.', { x: 0.5, y: 3.85, w: 9, h: 0.9, fontFace: B, fontSize: 15, italic: true, color: COL.tealLight, margin: 0, isTextBox: true });
 }
 
 pres.writeFile({ fileName: path.join(__dirname, 'Aireyes_Security_Project.pptx') }).then((f) => console.log('wrote', f));

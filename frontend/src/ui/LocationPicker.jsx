@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import { api, qs } from '../lib/api';
 import { locate, useApi } from '../lib/hooks';
 import { Button, Input, Select } from './kit';
+import { useAuth } from '../lib/auth';
 
 /** Choose a place: saved locations, search, or (with consent) the device location. */
 export default function LocationPicker({ value, onChange, allowSaved = true }) {
-  const saved = useApi(allowSaved ? '/locations/saved' : null);
+  const { user } = useAuth();
+  // saved places belong to patients; other roles do not have that permission
+  const saved = useApi(allowSaved && user?.role === 'PATIENT' ? '/locations/saved' : null);
   const [q, setQ] = useState('');
   const [results, setResults] = useState([]);
   const [msg, setMsg] = useState('');
