@@ -21,6 +21,8 @@ export class ApiError extends Error {
 
 export const setAccessToken = (t) => { accessToken = t; };
 export const hasAccessToken = () => !!accessToken;
+/** A refresh can only succeed when the double-submit CSRF cookie exists; skip the call (and its 403) otherwise. */
+export const mayHaveSession = () => !!csrfToken();
 export const setSignedOutHandler = (fn) => { onSignedOut = fn; };
 
 function csrfToken() {

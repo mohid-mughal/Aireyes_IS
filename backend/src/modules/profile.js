@@ -52,10 +52,10 @@ router.put('/', validate({ body: profileSchema }), async (req, res, next) => {
     const profile = await asUser(req, async (c) => {
       await c.query(
         `INSERT INTO app.patient_profiles (user_id, age_group, activity_prefs, outdoor_pattern_enc, usual_duration_min, timezone, action_plan_enc, updated_at)
-         VALUES ($1,$2,COALESCE($3,'{}'),$4,$5,COALESCE($6,'Asia/Karachi'),$7,now())
+         VALUES ($1,$2,COALESCE($3::text[],'{}'),$4,$5,COALESCE($6,'Asia/Karachi'),$7,now())
          ON CONFLICT (user_id) DO UPDATE SET
            age_group = CASE WHEN $8 THEN EXCLUDED.age_group ELSE app.patient_profiles.age_group END,
-           activity_prefs = COALESCE($3, app.patient_profiles.activity_prefs),
+           activity_prefs = COALESCE($3::text[], app.patient_profiles.activity_prefs),
            outdoor_pattern_enc = CASE WHEN $9 THEN EXCLUDED.outdoor_pattern_enc ELSE app.patient_profiles.outdoor_pattern_enc END,
            usual_duration_min = CASE WHEN $10 THEN EXCLUDED.usual_duration_min ELSE app.patient_profiles.usual_duration_min END,
            timezone = COALESCE($6, app.patient_profiles.timezone),

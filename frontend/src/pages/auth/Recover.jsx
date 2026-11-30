@@ -24,7 +24,7 @@ export function Verify() {
         <Field label="E-mail"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></Field>
         <Field label="Code"><Input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" pattern="\d{6}" maxLength={6} autoComplete="one-time-code" required /></Field>
         <ErrorNote error={a.error || r.error} />{r.ok && <Alert kind="ok">{r.ok}</Alert>}
-        <Button type="submit" busy={a.busy} className="w-full">Verify</Button>
+        <Button type="submit" busy={a.busy} size="lg" className="w-full">Verify</Button>
         <Button kind="ghost" onClick={() => r.run(() => api.post('/auth/resend-verification', { email }, { auth: false }), (x) => x.message)}>Send a new code</Button>
       </form>
     </AuthShell>
@@ -45,13 +45,13 @@ export function Forgot() {
       {step === 1 ? (
         <form onSubmit={request} className="space-y-4">
           <Field label="E-mail"><Input type="email" value={f.email} onChange={set('email')} required /></Field>
-          <ErrorNote error={a.error} /><Button type="submit" busy={a.busy} className="w-full">Send code</Button>
+          <ErrorNote error={a.error} /><Button type="submit" busy={a.busy} size="lg" className="w-full">Send code</Button>
         </form>
       ) : (
         <form onSubmit={reset} className="space-y-4">
           <Field label="Code"><Input value={f.code} onChange={set('code')} inputMode="numeric" maxLength={6} required /></Field>
           <PasswordInput value={f.newPassword} onChange={set('newPassword')} policy={info.data && info.data.passwordPolicy} />
-          <ErrorNote error={a.error} /><Button type="submit" busy={a.busy} className="w-full">Set new password</Button>
+          <ErrorNote error={a.error} /><Button type="submit" busy={a.busy} size="lg" className="w-full">Set new password</Button>
         </form>
       )}
     </AuthShell>
@@ -72,13 +72,13 @@ export function Unlock() {
       {step === 1 ? (
         <form onSubmit={request} className="space-y-4">
           <Field label="E-mail"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></Field>
-          <ErrorNote error={a.error} /><Button type="submit" busy={a.busy} className="w-full">E-mail me an unlock code</Button>
+          <ErrorNote error={a.error} /><Button type="submit" busy={a.busy} size="lg" className="w-full">E-mail me an unlock code</Button>
         </form>
       ) : (
         <form onSubmit={confirm} className="space-y-4">
           <Alert>If an account exists for {email}, we sent a code.</Alert>
           <Field label="Code"><Input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" maxLength={6} required /></Field>
-          <ErrorNote error={a.error} /><Button type="submit" busy={a.busy} className="w-full">Unlock</Button>
+          <ErrorNote error={a.error} /><Button type="submit" busy={a.busy} size="lg" className="w-full">Unlock</Button>
         </form>
       )}
     </AuthShell>
