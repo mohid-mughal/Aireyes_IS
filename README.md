@@ -2,6 +2,8 @@
 
 Aireyes is the Information Security course project built on **Airyze**, an intelligent air-quality monitoring app (React + Express + Supabase + Gmail SMTP + OpenWeather + Gemini/Groq). The original app works, but a review found 16 vulnerabilities (3 critical, 3 high). Aireyes keeps every feature and fixes them.
 
+* **Live demo:** original https://airyze-baseline-web.vercel.app (API https://airyze-baseline-api.vercel.app) vs hardened https://aireyes-is-web.vercel.app (API https://aireyes-is-api.vercel.app)
+* Slides: [`docs/deck/Aireyes_Security_Project.pptx`](docs/deck/Aireyes_Security_Project.pptx)
 * Full report (all six deliverables): [`docs/AIREYES_SECURITY_REPORT.md`](docs/AIREYES_SECURITY_REPORT.md)
 * Original code for comparison: branch [`baseline`](../../tree/baseline) (`git diff baseline main` shows every change)
 * Original project README: [`docs/legacy/README_AIRYZE.md`](docs/legacy/README_AIRYZE.md)

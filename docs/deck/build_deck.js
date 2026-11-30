@@ -295,6 +295,20 @@ let n = 0;
   footer(s, n);
 }
 
+// 11b. Live evidence
+{
+  const s = pres.addSlide(); n++;
+  s.background = { color: COL.white };
+  title(s, 'Live: same request, two outcomes');
+  const ev = require('path').join(__dirname, '..', 'evidence');
+  s.addText('Original: any visitor reads a stranger’s health profile', { x: 0.5, y: 1.15, w: 9, h: 0.35, fontFace: B, fontSize: 14, bold: true, color: COL.red, margin: 0, isTextBox: true });
+  s.addImage({ path: ev + '/s3-idor-before.png', x: 0.5, y: 1.5, w: 9, h: 9 * 252 / 1520 });
+  s.addText('Aireyes: 401 without a token, 403 with someone else’s, 401 for a forged one', { x: 0.5, y: 3.15, w: 9, h: 0.35, fontFace: B, fontSize: 14, bold: true, color: COL.teal, margin: 0, isTextBox: true });
+  s.addImage({ path: ev + '/s4-idor-after.png', x: 0.5, y: 3.5, w: 7.8, h: 7.8 * 276 / 1320 });
+  footer(s, n);
+  s.addNotes('Original: https://airyze-baseline-web.vercel.app  Aireyes: https://aireyes-is-web.vercel.app. Also show the anon-key database dump (598 rows) vs permission denied, and the 429 after 10 failed logins.');
+}
+
 // 12. Limitations
 {
   const s = pres.addSlide(); n++;
@@ -329,7 +343,7 @@ let n = 0;
     { text: 'Every boundary validates, limits and escapes.', options: { bullet: true, breakLine: true } },
     { text: 'Proven by 26 tests and a live side-by-side demo.', options: { bullet: true } },
   ], { x: 0.5, y: 1.4, w: 8.5, h: 2.4, fontFace: B, fontSize: 20, color: COL.white, paraSpaceAfter: 12, valign: 'top', margin: 0, isTextBox: true });
-  s.addText('Team: [Member 1] · [Member 2] · [Member 3] · [Member 4]     Code: github.com/mohid-mughal/Aireyes_IS', {
+  s.addText('Live: airyze-baseline-web.vercel.app vs aireyes-is-web.vercel.app   ·   Code: github.com/mohid-mughal/Aireyes_IS   ·   Team: [Member 1–4]', {
     x: 0.5, y: 4.5, w: 9, h: 0.4, fontFace: B, fontSize: 13, color: 'A9B4C2', margin: 0, isTextBox: true,
   });
   footer(s, n, true);

@@ -352,8 +352,9 @@ sequenceDiagram
 | Code | branch `baseline` (original code + a deploy-only patch for URLs, CORS origin and the serverless entry point) | branch `main` |
 | Database | original Supabase project (untouched) | new Supabase project with a copy of the data + RLS migration |
 | Email | mock mode (logged, not sent) to avoid real spam during demos | real SMTP, own address only, 5 per hour |
-| Frontend URL | `[baseline frontend URL]` | `[Aireyes frontend URL]` |
-| API URL | `[baseline API URL]` | `[Aireyes API URL]` |
+| Frontend URL | https://airyze-baseline-web.vercel.app | https://aireyes-is-web.vercel.app |
+| API URL | https://airyze-baseline-api.vercel.app | https://aireyes-is-api.vercel.app |
+| Source | `git checkout baseline` | `git checkout main` |
 
 ## 5.2 Automated security regression suite
 
@@ -383,14 +384,14 @@ Run with `cd backend && npm install && npm run test:security`. The suite runs of
 | TC20 | I4 | Report with `photo_url: javascript:alert(1)` | 400 | stored |
 | TC21 | V7 | `escapeHtml('<script>…')` | entities escaped | n/a (raw HTML) |
 | TC22 | V15 | Unknown email vs wrong password | same 401 message | same message, different timing |
-| TC23 | V8 | Security headers on `/health` | nosniff, HSTS, X-Frame-Options; no X-Powered-By | none; `X-Powered-By: Express` |
+| TC23 | V8 | Security headers on `/health` | CSP, nosniff, HSTS, X-Frame-Options, Referrer-Policy; no X-Powered-By | only the HSTS header Vercel adds by default; `X-Powered-By: Express` |
 | TC24 | V8/V16 | CORS from `https://evil.example` | no ACAO header | not allowed (hard-coded) |
 | TC25 | V13 | `/auth/track-alert/2` redirect | no `user_id` in Location | `user_id=2` in Location |
 | TC26 | V5 | 9 wrong logins from one IP | first 6 → 401, then 429 | unlimited 401 |
 
 ## 5.3 Live demonstration script (side by side)
 
-Replace the placeholders with the deployed URLs. Use test accounts created for the demo, never real users.
+Run against the live deployments: `OLD_API=https://airyze-baseline-api.vercel.app`, `NEW_API=https://aireyes-is-api.vercel.app`. Use the demo account created for this purpose, never real users. Personal values are redacted in every screenshot.
 
 **Demo 1: IDOR on health data (V2).**
 ```bash
@@ -420,7 +421,20 @@ for i in $(seq 1 12); do curl -s -o /dev/null -w "%{http_code} " -X POST "$NEW_A
 
 **Demo 5: weak signup (V6).** Sign up with password `123` in both UIs; the original accepts it and Aireyes rejects it with a policy message.
 
-## 5.4 Evidence and screenshots
+## 5.4 Live results (30 November 2026)
+
+| Demo | Original Airyze | Aireyes |
+|---|---|---|
+| `GET /auth/profile/<another user>` with no token | **200**, full health profile returned | **401** Authentication required |
+| Same request with a valid token for a different user | n/a | **403** You can only access your own account |
+| Token forged with a guessed secret | n/a | **401** Invalid token |
+| `GET /rest/v1/users?select=id,email,password` with the public anon key | **200**, 598 rows, 598 bcrypt hashes | **401** permission denied for table users |
+| 12 wrong-password logins | 401 × 12 | 401 × 10, then **429** |
+| Signup with password `123` / HTML name | accepted by the API | **400** with policy message |
+| `/health` response headers | `X-Powered-By: Express`, no CSP/nosniff/frame headers | CSP, HSTS, nosniff, X-Frame-Options, Referrer-Policy, COOP/CORP |
+| Full user flow in the browser (log in, onboarding, profile saved, dashboard) | works | works, every call carries the bearer token |
+
+## 5.5 Evidence and screenshots
 
 | # | Screenshot | File |
 |---|---|---|
@@ -433,13 +447,29 @@ for i in $(seq 1 12); do curl -s -o /dev/null -w "%{http_code} " -X POST "$NEW_A
 | S7 | Response headers before and after | `docs/evidence/s7-headers.png` |
 | S8 | Both apps running side by side | `docs/evidence/s8-side-by-side.png` |
 
-## 5.5 What the demonstration proves and what it does not
+![S1 security tests](evidence/s1-security-tests.png)
+
+![S2 npm audit](evidence/s2-npm-audit.png)
+
+![S3 IDOR before](evidence/s3-idor-before.png)
+
+![S4 IDOR after](evidence/s4-idor-after.png)
+
+![S5 RLS](evidence/s5-rls.png)
+
+![S6 rate limit](evidence/s6-rate-limit.png)
+
+![S7 headers](evidence/s7-headers.png)
+
+![S8 side by side](evidence/s8-side-by-side.png)
+
+## 5.6 What the demonstration proves and what it does not
 
 **It proves** that, for the tested endpoints and inputs: requests without a valid token are rejected; a valid token cannot be used on another user's resources; forged, `alg: none` and expired tokens fail; client-supplied identities are ignored; privileged actions need the admin role or cron secret; weak passwords, malformed emails, HTML names, oversized bodies and non-https URLs are rejected; repeated failed logins are throttled; security headers and the CORS allow-list are in place; and the public anon key can no longer read the database.
 
 **It does not prove** that the system is free of vulnerabilities. The tests cover known attack paths, not unknown ones; they run against an in-memory fake database, so the real RLS behaviour is shown separately by the live demo; rate limits are per serverless instance, so a distributed attacker could exceed them; there is no penetration test of the frontend for XSS, no load test, and no check of third-party platform security. Leaked credentials remain valid until they are rotated.
 
-## 5.6 Measured results
+## 5.7 Measured results
 
 | Metric | Airyze | Aireyes |
 |---|---|---|
