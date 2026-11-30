@@ -1,6 +1,7 @@
 import axios from "axios";
+import { API_BASE as API_ROOT } from './config.js';
 
-const API_BASE = "http://localhost:5000/api/history";
+const API_BASE = `${API_ROOT}/api/history`;
 
 export async function getHistoryForCity(city) {
   const response = await axios.get(`${API_BASE}/city?city=${city}`);

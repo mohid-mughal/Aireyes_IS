@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react';
 import { calculateScore } from '../utils/quizzes';
 import axios from 'axios';
 import { MarkdownContent } from '../utils/markdownFormatter.jsx';
+import { API_BASE as API_ROOT } from '../api/config.js';
 
-const API_URL = 'http://localhost:5000';
+const API_URL = `${API_ROOT}`;
 
 export default function QuizResults({ quiz, results, userProfile, onRetake, onChooseAnother }) {
   const [feedback, setFeedback] = useState(null);

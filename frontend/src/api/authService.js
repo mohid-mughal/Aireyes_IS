@@ -1,6 +1,7 @@
 import { badgeTracker } from '../utils/badgeTracker.js';
+import { API_BASE as API_ROOT } from './config.js';
 
-const API_URL = "http://localhost:5000";
+const API_URL = `${API_ROOT}`;
 
 /**
  * Fetch badges from backend and initialize badgeTracker

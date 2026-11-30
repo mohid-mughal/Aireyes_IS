@@ -9,6 +9,7 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
+import { API_BASE as API_ROOT } from '../api/config.js';
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
@@ -44,7 +45,7 @@ export default function AQICategoryFrequencyChart({ lat, lon }) {
       // If lat/lon provided, fetch history for that location
       if (lat && lon) {
         try {
-          const response = await fetch(`http://localhost:5000/api/history?lat=${lat}&lon=${lon}`);
+          const response = await fetch(`${API_ROOT}/api/history?lat=${lat}&lon=${lon}`);
           
           if (!response.ok) {
             throw new Error('Failed to fetch history');
@@ -119,7 +120,7 @@ export default function AQICategoryFrequencyChart({ lat, lon }) {
         const citiesData = await Promise.all(
           majorCities.map(async (city) => {
             try {
-              const response = await fetch(`http://localhost:5000/api/history?lat=${city.lat}&lon=${city.lon}`);
+              const response = await fetch(`${API_ROOT}/api/history?lat=${city.lat}&lon=${city.lon}`);
               const data = await response.json();
               return { name: city.name, data: data || [] };
             } catch (error) {

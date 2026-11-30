@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { API_BASE as API_ROOT } from './config.js';
 
-const API_URL = 'http://localhost:5000/api/personalization';
+const API_URL = `${API_ROOT}/api/personalization`;
 
 /**
  * Get personalized recommendations based on health profile, AQI, and quiz history

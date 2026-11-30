@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { MarkdownContent } from '../utils/markdownFormatter.jsx';
+import { API_BASE as API_ROOT } from '../api/config.js';
 
-const API_URL = 'http://localhost:5000';
+const API_URL = `${API_ROOT}`;
 
 export default function BadgeCard({ badge, earned, progress, userProfile }) {
   const isEarned = earned !== null;

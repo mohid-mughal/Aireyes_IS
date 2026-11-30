@@ -1,6 +1,7 @@
 import axios from "axios";
+import { API_BASE as API_ROOT } from './config.js';
 
-const API_BASE = "http://localhost:5000/api/user-reports";
+const API_BASE = `${API_ROOT}/api/user-reports`;
 
 /**
  * Get all user reports

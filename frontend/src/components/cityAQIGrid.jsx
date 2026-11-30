@@ -2,9 +2,10 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { getAQIStatus } from "../utils/aqiLevels";
 import { badgeTracker } from "../utils/badgeTracker";
+import { API_BASE as API_ROOT } from '../api/config.js';
 
 export default function CityAQIGrid({
-  fetchUrl = "http://localhost:5000/api/pak_cities",
+  fetchUrl = `${API_ROOT}/api/pak_cities`,
   searchQuery = "",
 }) {
   const [cities, setCities] = useState([]);
@@ -67,7 +68,7 @@ export default function CityAQIGrid({
           searchResults.slice(0, 8).map(async (result) => {
             try {
               const aqiResponse = await fetch(
-                `http://localhost:5000/api/aqi?lat=${result.lat}&lon=${result.lon}`
+                `${API_ROOT}/api/aqi?lat=${result.lat}&lon=${result.lon}`
               );
               const aqiData = await aqiResponse.json();
               

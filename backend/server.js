@@ -14,7 +14,8 @@ const PORT = process.env.PORT || 5000;
 
 // Middleware
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://localhost:3000'],
+  // Baseline deploy patch: allow the deployed frontend origin as well
+  origin: ['http://localhost:5173', 'http://localhost:3000', ...(process.env.ALLOWED_ORIGINS || '').split(',').filter(Boolean)],
   credentials: true
 }));
 app.use(express.json());
@@ -63,11 +64,12 @@ app.use((err, req, res, next) => {
 });
 
 // Start server
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
-
-// Start cron jobs for alerts
-require('./jobs/aqiAlerts');
+// Baseline deploy patch: do not listen or start cron on Vercel serverless
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+  require('./jobs/aqiAlerts');
+}
 
 module.exports = app;

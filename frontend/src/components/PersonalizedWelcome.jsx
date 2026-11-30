@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE as API_ROOT } from '../api/config.js';
 
 export default function PersonalizedWelcome({ user, healthProfile, currentAQI }) {
   const [message, setMessage] = useState('');
@@ -87,7 +88,7 @@ export default function PersonalizedWelcome({ user, healthProfile, currentAQI })
           try {
             const token = localStorage.getItem('token');
             const response = await axios.post(
-              'http://localhost:5000/api/personalization/welcome',
+              `${API_ROOT}/api/personalization/welcome`,
               {
                 healthProfile,
                 currentAQI

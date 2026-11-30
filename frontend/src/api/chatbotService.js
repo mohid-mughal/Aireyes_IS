@@ -5,8 +5,9 @@
  */
 
 import axios from 'axios';
+import { API_BASE as API_ROOT } from './config.js';
 
-const API_BASE_URL = 'http://localhost:5000';
+const API_BASE_URL = `${API_ROOT}`;
 
 /**
  * Send message to chatbot

@@ -5,8 +5,9 @@
 
 import { BADGE_DEFINITIONS, checkBadgeEligibility } from './badges.js';
 import axios from 'axios';
+import { API_BASE as API_ROOT } from '../api/config.js';
 
-const API_URL = 'http://localhost:5000';
+const API_URL = `${API_ROOT}`;
 const SYNC_DELAY = 30000; // 30 seconds
 const STORAGE_KEY = 'badge_progress';
 const EARNED_BADGES_KEY = 'earned_badges';

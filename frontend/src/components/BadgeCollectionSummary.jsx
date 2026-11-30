@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { BADGE_DEFINITIONS } from '../utils/badges';
+import { API_BASE as API_ROOT } from '../api/config.js';
 
-const API_URL = 'http://localhost:5000';
+const API_URL = `${API_ROOT}`;
 
 export default function BadgeCollectionSummary({ badges, userProfile }) {
   const [summary, setSummary] = useState(null);

@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { QUIZ_DEFINITIONS, getQuizRecommendation } from '../utils/quizzes';
 import axios from 'axios';
+import { API_BASE as API_ROOT } from '../api/config.js';
 
-const API_URL = 'http://localhost:5000';
+const API_URL = `${API_ROOT}`;
 
 export default function QuizSelector({ onSelect, userProfile }) {
   const [completedQuizzes, setCompletedQuizzes] = useState([]);
