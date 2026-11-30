@@ -1,0 +1,65 @@
+# -----------------------------
+# Node modules
+# -----------------------------
+node_modules/
+**/node_modules/
+
+# -----------------------------
+# Environment files (secrets)
+# -----------------------------
+.env
+.env.local
+.env.*.local
+backend/.env
+**/.env
+
+# -----------------------------
+# Build / output directories
+# -----------------------------
+dist/
+build/
+frontend/dist/
+frontend/build/
+
+# -----------------------------
+# Logs
+# -----------------------------
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# -----------------------------
+# OS generated files
+# -----------------------------
+.DS_Store
+Thumbs.db
+
+# -----------------------------
+# Editor / IDE settings
+# -----------------------------
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# -----------------------------
+# Misc
+# -----------------------------
+*.tgz
+
+# -----------------------------
+# Task completion and documentation files
+# -----------------------------
+TASK_*_COMPLETION_SUMMARY.md
+TASK_*_VERIFICATION.md
+TASK_14_*.md
+*_COMPLETION_SUMMARY.md
+*_VERIFICATION.md
+
+# Deployment / local secrets
+.vercel/
+.env.production
+*.secrets
