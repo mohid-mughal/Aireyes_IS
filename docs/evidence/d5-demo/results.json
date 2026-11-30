@@ -1,0 +1,683 @@
+{
+  "started": "2026-11-30T14:44:46.895Z",
+  "passed": 54,
+  "total": 54,
+  "cases": [
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A1",
+      "what": "Register with a weak password (common password, too short)",
+      "expected": "422",
+      "actual": "422 WEAK_PASSWORD",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A2",
+      "what": "Register with a weak password (shorter than 12 characters)",
+      "expected": "422",
+      "actual": "422 WEAK_PASSWORD",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A3",
+      "what": "Register with a weak password (contains the e-mail name)",
+      "expected": "422",
+      "actual": "422 WEAK_PASSWORD",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A4",
+      "what": "Register with a strong passphrase, verify e-mail",
+      "expected": "account created",
+      "actual": "account created",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A5",
+      "what": "Stored password format",
+      "expected": "Argon2id hash, no plaintext",
+      "actual": "$argon2id$v=19$m=19456,t=2,p=1",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A6",
+      "what": "Wrong password, attempt 1",
+      "expected": "401",
+      "actual": "401 BAD_CREDENTIALS",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A7",
+      "what": "Wrong password, attempt 2",
+      "expected": "401",
+      "actual": "401 BAD_CREDENTIALS",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A8",
+      "what": "Wrong password, attempt 3 (locks)",
+      "expected": "423",
+      "actual": "423 ACCOUNT_LOCKED",
+      "pass": true,
+      "note": "lock 1 = 60 s"
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A9",
+      "what": "Lock level and duration after 3rd failure",
+      "expected": "level 1, about 60 s",
+      "actual": "level 1, 59 s left",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A10",
+      "what": "Correct password while locked, from a new device",
+      "expected": "423",
+      "actual": "423 ACCOUNT_LOCKED",
+      "pass": true,
+      "note": "even the right password is refused during the lock"
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A11",
+      "what": "Next wrong password after the lock expires (escalates)",
+      "expected": "423",
+      "actual": "423 ACCOUNT_LOCKED",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A12",
+      "what": "Lock doubles (exponential back-off)",
+      "expected": "level 2, about 120 s",
+      "actual": "level 2, 120 s left",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A13",
+      "what": "Owner is told about the lock by e-mail",
+      "expected": "lock notice e-mailed",
+      "actual": "lock notice e-mailed",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A14",
+      "what": "Owner requests a self-unlock code",
+      "expected": "202",
+      "actual": "202",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A15",
+      "what": "Unlock with a wrong code",
+      "expected": "400",
+      "actual": "400 CODE_INVALID",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A16",
+      "what": "Unlock with the e-mailed code",
+      "expected": "200",
+      "actual": "200",
+      "pass": true,
+      "note": "device becomes trusted"
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A17",
+      "what": "Owner signs in after self-unlock",
+      "expected": "200",
+      "actual": "200",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A18",
+      "what": "Sign-in with a 91-day-old password",
+      "expected": "flagged as expired",
+      "actual": "flagged as expired",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A19",
+      "what": "Any other API call with an expired password",
+      "expected": "403 PASSWORD_CHANGE_REQUIRED",
+      "actual": "403 PASSWORD_CHANGE_REQUIRED",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A20",
+      "what": "Re-use the old password as the new one",
+      "expected": "422",
+      "actual": "422 WEAK_PASSWORD",
+      "pass": true,
+      "note": "password history"
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A21",
+      "what": "Change to a new strong password",
+      "expected": "200",
+      "actual": "200",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "A. Password policy, ageing and progressive lockout",
+      "id": "A22",
+      "what": "Old session after the change",
+      "expected": "401",
+      "actual": "401 SESSION_ENDED",
+      "pass": true,
+      "note": "all sessions are ended"
+    },
+    {
+      "section": "B. Role-based access control and row-level security",
+      "id": "B1",
+      "what": "Patient calls admin, moderation and doctor APIs",
+      "expected": "403 for all three",
+      "actual": "403, 403, 403",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "B. Role-based access control and row-level security",
+      "id": "B2",
+      "what": "Unverified doctor lists patients",
+      "expected": "403 DOCTOR_NOT_VERIFIED",
+      "actual": "403 DOCTOR_NOT_VERIFIED",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "B. Role-based access control and row-level security",
+      "id": "B3",
+      "what": "Verified doctor, no link, opens the patient",
+      "expected": "403",
+      "actual": "403",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "B. Role-based access control and row-level security",
+      "id": "B4",
+      "what": "Same doctor, hand-written SQL as the API role",
+      "expected": "0 rows (RLS)",
+      "actual": "0 rows",
+      "pass": true,
+      "note": "the database refuses even if the API check were bypassed"
+    },
+    {
+      "section": "B. Role-based access control and row-level security",
+      "id": "B5",
+      "what": "Moderator opens the user list",
+      "expected": "403",
+      "actual": "403",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "B. Role-based access control and row-level security",
+      "id": "B6",
+      "what": "Administrator opens the user list",
+      "expected": "200",
+      "actual": "200",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "B. Role-based access control and row-level security",
+      "id": "B7",
+      "what": "Doctor redeems the patient's link code",
+      "expected": "201",
+      "actual": "201",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "B. Role-based access control and row-level security",
+      "id": "B8",
+      "what": "Second doctor re-uses the same code",
+      "expected": "400",
+      "actual": "400 CODE_INVALID",
+      "pass": true,
+      "note": "single use"
+    },
+    {
+      "section": "B. Role-based access control and row-level security",
+      "id": "B9",
+      "what": "Doctor opens the patient before approval",
+      "expected": "403",
+      "actual": "403 NO_ACCESS",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "B. Role-based access control and row-level security",
+      "id": "B10",
+      "what": "Patient approves ENVIRONMENT scope only; doctor opens summary",
+      "expected": "200, no symptoms or profile",
+      "actual": "200, no symptoms or profile",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "B. Role-based access control and row-level security",
+      "id": "B11",
+      "what": "Doctor queries symptoms by SQL with ENVIRONMENT scope",
+      "expected": "0 rows",
+      "actual": "0 rows",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "B. Role-based access control and row-level security",
+      "id": "B12",
+      "what": "Administrator counts patients' health rows by SQL",
+      "expected": "0 rows",
+      "actual": "0 rows",
+      "pass": true,
+      "note": "administrators run the system but cannot read health data"
+    },
+    {
+      "section": "B. Role-based access control and row-level security",
+      "id": "B13",
+      "what": "Patient tries to make themselves administrator in SQL",
+      "expected": "rejected by trigger",
+      "actual": "rejected: privileged columns can only be changed by the system or an a",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "B. Role-based access control and row-level security",
+      "id": "B14",
+      "what": "Doctor's views appear in the audit log",
+      "expected": "at least 1 entry",
+      "actual": "1 entries",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C1",
+      "what": "SQL injection in a query string",
+      "expected": "400 REJECTED + IDS_SQLI (MEDIUM)",
+      "actual": "400 REJECTED + IDS_SQLI (MEDIUM)",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C2",
+      "what": "Stored XSS in a journal note",
+      "expected": "400 REJECTED + IDS_XSS (MEDIUM)",
+      "actual": "400 REJECTED + IDS_XSS (MEDIUM)",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C3",
+      "what": "Path traversal",
+      "expected": "400 REJECTED + IDS_PATH_TRAVERSAL (MEDIUM)",
+      "actual": "400 REJECTED + IDS_PATH_TRAVERSAL (MEDIUM)",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C4",
+      "what": "Template injection (Log4Shell style)",
+      "expected": "400 REJECTED + IDS_SSTI (MEDIUM)",
+      "actual": "400 REJECTED + IDS_SSTI (MEDIUM)",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C5",
+      "what": "Normal text that mentions \"union\" and \"select\" (false-positive check)",
+      "expected": "201",
+      "actual": "201",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C6",
+      "what": "One IP tries one password on 8 different accounts",
+      "expected": "PASSWORD_SPRAYING_SUSPECTED (HIGH) at the 5th account",
+      "actual": "PASSWORD_SPRAYING_SUSPECTED (HIGH)",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C6b",
+      "what": "Alarm filtering: accounts 6 to 8 do not raise duplicate alerts",
+      "expected": "1 event, not 4",
+      "actual": "1 event",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C7",
+      "what": "Security team is e-mailed for HIGH events",
+      "expected": "alert e-mail sent",
+      "actual": "\"[AirEyes security] HIGH: PASSWORD_SPRAYING_SUSPECTED\"",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C8",
+      "what": "Refresh with CSRF header (normal rotation)",
+      "expected": "200",
+      "actual": "200",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C9",
+      "what": "Refresh without the CSRF header",
+      "expected": "403",
+      "actual": "403 CSRF",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C10",
+      "what": "Attacker replays the stolen, already-used refresh token",
+      "expected": "401",
+      "actual": "401 SESSION_REVOKED",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C11",
+      "what": "Victim's new access token after the replay",
+      "expected": "401",
+      "actual": "401 SESSION_ENDED",
+      "pass": true,
+      "note": "whole session family revoked"
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C12",
+      "what": "Theft is logged as a security event",
+      "expected": "REFRESH_TOKEN_REUSE (CRITICAL)",
+      "actual": "REFRESH_TOKEN_REUSE (CRITICAL)",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C13",
+      "what": "Edit an audit row through the application role",
+      "expected": "rejected (append-only)",
+      "actual": "rejected",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C14",
+      "what": "Administrator verifies the hash chain",
+      "expected": "intact = true",
+      "actual": "intact = true (547 entries)",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C15",
+      "what": "Database owner forges one audit row, chain re-checked",
+      "expected": "intact = false",
+      "actual": "intact = false, first bad entry #1086",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C16",
+      "what": "Tampering raises an alert",
+      "expected": "AUDIT_CHAIN_BROKEN (CRITICAL) + e-mail",
+      "actual": "AUDIT_CHAIN_BROKEN (CRITICAL) + e-mail",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "section": "C. Intrusion detection, logging and alerting",
+      "id": "C17",
+      "what": "Row restored, chain re-checked",
+      "expected": "intact = true",
+      "actual": "intact = true",
+      "pass": true,
+      "note": ""
+    }
+  ],
+  "matrix": [
+    {
+      "who": "Patient",
+      "route": "/v1/admin/users",
+      "status": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "who": "Patient",
+      "route": "/v1/moderation/queue",
+      "status": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "who": "Patient",
+      "route": "/v1/doctor/patients",
+      "status": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "who": "Patient",
+      "route": "/v1/doctor/patients/:patient/summary",
+      "status": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "who": "Unverified doctor",
+      "route": "/v1/admin/users",
+      "status": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "who": "Unverified doctor",
+      "route": "/v1/moderation/queue",
+      "status": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "who": "Unverified doctor",
+      "route": "/v1/doctor/patients",
+      "status": 403,
+      "code": "DOCTOR_NOT_VERIFIED"
+    },
+    {
+      "who": "Unverified doctor",
+      "route": "/v1/doctor/patients/:patient/summary",
+      "status": 403,
+      "code": "DOCTOR_NOT_VERIFIED"
+    },
+    {
+      "who": "Verified doctor, no link",
+      "route": "/v1/admin/users",
+      "status": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "who": "Verified doctor, no link",
+      "route": "/v1/moderation/queue",
+      "status": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "who": "Verified doctor, no link",
+      "route": "/v1/doctor/patients",
+      "status": 200,
+      "code": ""
+    },
+    {
+      "who": "Verified doctor, no link",
+      "route": "/v1/doctor/patients/:patient/summary",
+      "status": 403,
+      "code": "NO_ACCESS"
+    },
+    {
+      "who": "Moderator",
+      "route": "/v1/admin/users",
+      "status": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "who": "Moderator",
+      "route": "/v1/moderation/queue",
+      "status": 200,
+      "code": ""
+    },
+    {
+      "who": "Moderator",
+      "route": "/v1/doctor/patients",
+      "status": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "who": "Moderator",
+      "route": "/v1/doctor/patients/:patient/summary",
+      "status": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "who": "Administrator",
+      "route": "/v1/admin/users",
+      "status": 200,
+      "code": ""
+    },
+    {
+      "who": "Administrator",
+      "route": "/v1/moderation/queue",
+      "status": 200,
+      "code": ""
+    },
+    {
+      "who": "Administrator",
+      "route": "/v1/doctor/patients",
+      "status": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "who": "Administrator",
+      "route": "/v1/doctor/patients/:patient/summary",
+      "status": 403,
+      "code": "FORBIDDEN"
+    }
+  ],
+  "events": [
+    {
+      "severity": "CRITICAL",
+      "event_type": "AUDIT_CHAIN_BROKEN",
+      "n": 1,
+      "alerted": true
+    },
+    {
+      "severity": "CRITICAL",
+      "event_type": "REFRESH_TOKEN_REUSE",
+      "n": 1,
+      "alerted": true
+    },
+    {
+      "severity": "HIGH",
+      "event_type": "PASSWORD_SPRAYING_SUSPECTED",
+      "n": 1,
+      "alerted": true
+    },
+    {
+      "severity": "MEDIUM",
+      "event_type": "ACCOUNT_LOCKED",
+      "n": 2,
+      "alerted": false
+    },
+    {
+      "severity": "MEDIUM",
+      "event_type": "IDS_PATH_TRAVERSAL",
+      "n": 1,
+      "alerted": false
+    },
+    {
+      "severity": "MEDIUM",
+      "event_type": "IDS_SQLI",
+      "n": 1,
+      "alerted": false
+    },
+    {
+      "severity": "MEDIUM",
+      "event_type": "IDS_SSTI",
+      "n": 1,
+      "alerted": false
+    },
+    {
+      "severity": "MEDIUM",
+      "event_type": "IDS_XSS",
+      "n": 1,
+      "alerted": false
+    },
+    {
+      "severity": "LOW",
+      "event_type": "LINK_CODE_INVALID",
+      "n": 1,
+      "alerted": false
+    },
+    {
+      "severity": "LOW",
+      "event_type": "RBAC_DENIED",
+      "n": 13,
+      "alerted": false
+    },
+    {
+      "severity": "INFO",
+      "event_type": "ACCOUNT_SELF_UNLOCKED",
+      "n": 1,
+      "alerted": false
+    }
+  ]
+}

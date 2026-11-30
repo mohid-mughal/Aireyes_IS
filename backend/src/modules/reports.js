@@ -138,6 +138,20 @@ function renderPdf(res, report, viewer) {
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `attachment; filename="aireyes-report-${report.id.slice(0, 8)}.pdf"`);
   doc.pipe(res);
+  // Traceable watermark on every page (deters and attributes leakage after download)
+  const mark = `AirEyes · read-only · ${viewer} · report ${report.id.slice(0, 8)} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+  const watermark = () => {
+    const { width: w, height: h } = doc.page;
+    const size = doc._fontSize; const { x, y } = doc;
+    doc.save();
+    doc.translate(w / 2, h / 2).rotate(-35).fontSize(13).fillColor('#0e7c6b').fillOpacity(0.16)
+      .text(mark, -w * 0.6, -7, { width: w * 1.2, align: 'center', lineBreak: false });
+    doc.restore();
+    doc.fillOpacity(1).fillColor('#000').fontSize(size);
+    doc.x = x; doc.y = y;
+  };
+  watermark();
+  doc.on('pageAdded', watermark);
   const c = report.content;
   doc.fontSize(18).fillColor('#0e7c6b').text('AirEyes consultation report');
   doc.moveDown(0.3).fontSize(10).fillColor('#333')

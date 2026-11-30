@@ -77,37 +77,49 @@ export function Users() {
 export function Verification() {
   const [status, setStatus] = useState('PENDING');
   const list = useApi(`/admin/doctors?status=${status}`);
-  const [reason, setReason] = useState({});
+  const [flash, setFlash] = useState('');
+  return (
+    <Page title="Doctor verification" subtitle="Check each licence against the registration authority before approving. Every decision and document view is logged.">
+      <Tabs value={status} onChange={setStatus} tabs={['PENDING', 'VERIFIED', 'REJECTED', 'SUSPENDED_OR_EXPIRED'].map((s) => ({ value: s, label: s.toLowerCase().replace(/_/g, ' ') }))} />
+      <ErrorNote error={list.error} />{flash && <Alert kind="ok">{flash}</Alert>}
+      {list.data && !list.data.doctors.length && <Card><Empty>No applications here.</Empty></Card>}
+      {list.data && list.data.doctors.map((d) => <DoctorReview key={d.user_id} d={d} onDone={(m) => { setFlash(m); list.reload(); }} />)}
+    </Page>
+  );
+}
+
+function DoctorReview({ d, onDone }) {
+  const [reason, setReason] = useState('');
   const a = useAction();
+  const hasDocs = d.documents.length > 0;
   async function view(doc) {
     const { blob } = await request('GET', `/admin/doctors/credentials/${doc.id}`, undefined, { blob: true });
     const url = URL.createObjectURL(new Blob([blob], { type: doc.mime }));
     window.open(url, '_blank', 'noopener');
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
+  async function decide(decision) {
+    const r = await a.run(() => api.post(`/admin/doctors/${d.user_id}/decision`, { decision, reason }));
+    if (r) { setReason(''); onDone(`${d.full_name}: ${r.message || 'decision saved'}`); }
+  }
+  const short = reason.trim().length < 5;
   return (
-    <Page title="Doctor verification" subtitle="Check each licence against the registration authority before approving. Every decision and document view is logged.">
-      <Tabs value={status} onChange={setStatus} tabs={['PENDING', 'VERIFIED', 'REJECTED', 'SUSPENDED_OR_EXPIRED'].map((s) => ({ value: s, label: s.toLowerCase().replace(/_/g, ' ') }))} />
-      <ErrorNote error={list.error || a.error} />{a.ok && <Alert kind="ok">{a.ok}</Alert>}
-      {list.data && !list.data.doctors.length && <Card><Empty>No applications here.</Empty></Card>}
-      {list.data && list.data.doctors.map((d) => (
-        <Card key={d.user_id} title={d.full_name} actions={<Badge>{d.verification_status.toLowerCase()}</Badge>}>
-          <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-            {[['Qualification', d.qualification], ['Specialty', d.specialty], ['Licence no.', d.license_no], ['Authority', d.reg_authority], ['Affiliation', d.affiliation], ['Clinic', `${d.clinic_address} · ${d.clinic_contact}`], ['Applied', fmt(d.created_at)]].map(([k, v]) => <div key={k}><dt className="inline text-slate-500">{k}: </dt><dd className="inline">{v}</dd></div>)}
-          </dl>
-          <div className="mt-3 flex flex-wrap gap-2">{d.documents.map((doc) => <Button key={doc.id} kind="secondary" onClick={() => view(doc)}>{doc.doc_type} ({Math.round(doc.size_bytes / 1024)} KB)</Button>)}{!d.documents.length && <span className="text-sm text-slate-500">No documents uploaded.</span>}</div>
-          <div className="mt-3 space-y-2">
-            <Textarea placeholder="Reason / evidence checked (required)" value={reason[d.user_id] || ''} onChange={(e) => setReason({ ...reason, [d.user_id]: e.target.value })} />
-            <div className="flex flex-wrap gap-2">
-              {[['VERIFIED', 'Approve', 'primary'], ['REJECTED', 'Reject', 'secondary'], ['SUSPENDED_OR_EXPIRED', 'Suspend', 'danger']].map(([dec, label, kind]) => (
-                <Button key={dec} kind={kind} busy={a.busy} disabled={(reason[d.user_id] || '').trim().length < 5} onClick={async () => { await a.run(() => api.post(`/admin/doctors/${d.user_id}/decision`, { decision: dec, reason: reason[d.user_id] }), (r) => r.message); list.reload(); }}>{label}</Button>
-              ))}
-            </div>
-          </div>
-          {d.reviews.length > 0 && <ul className="mt-3 text-xs text-slate-500">{d.reviews.map((r, i) => <li key={i}>{fmt(r.decided_at)} · {r.decision.toLowerCase()} · {r.reason}</li>)}</ul>}
-        </Card>
-      ))}
-    </Page>
+    <Card title={d.full_name} actions={<Badge>{d.verification_status.toLowerCase().replace(/_/g, ' ')}</Badge>}>
+      <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+        {[['Qualification', d.qualification], ['Specialty', d.specialty], ['Licence no.', d.license_no], ['Authority', d.reg_authority], ['Affiliation', d.affiliation], ['Clinic', `${d.clinic_address} · ${d.clinic_contact}`], ['Applied', fmt(d.created_at)]].map(([k, v]) => <div key={k} className="break-words"><dt className="inline text-slate-500">{k}: </dt><dd className="inline">{v}</dd></div>)}
+      </dl>
+      <div className="mt-3 flex flex-wrap gap-2">{d.documents.map((doc) => <Button key={doc.id} kind="secondary" onClick={() => view(doc)}>{doc.doc_type} ({Math.max(1, Math.round(doc.size_bytes / 1024))} KB)</Button>)}{!hasDocs && <span className="text-sm text-slate-500">No documents uploaded yet. Approval needs at least one credential document.</span>}</div>
+      <div className="mt-3 space-y-2">
+        <Textarea placeholder="Reason / evidence checked (required)" value={reason} onChange={(e) => setReason(e.target.value)} />
+        <ErrorNote error={a.error} />
+        <div className="flex flex-wrap gap-2">
+          <Button kind="primary" busy={a.busy} disabled={short || !hasDocs} title={!hasDocs ? 'Needs a credential document' : undefined} onClick={() => decide('VERIFIED')}>Approve</Button>
+          <Button kind="secondary" busy={a.busy} disabled={short} onClick={() => decide('REJECTED')}>Reject</Button>
+          <Button kind="danger" busy={a.busy} disabled={short} onClick={() => decide('SUSPENDED_OR_EXPIRED')}>Suspend</Button>
+        </div>
+      </div>
+      {d.reviews.length > 0 && <ul className="mt-3 text-xs text-slate-500">{d.reviews.map((r, i) => <li key={i}>{fmt(r.decided_at)} · {r.decision.toLowerCase().replace(/_/g, ' ')} · {r.reason}</li>)}</ul>}
+    </Card>
   );
 }
 

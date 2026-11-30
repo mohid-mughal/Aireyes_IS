@@ -93,7 +93,13 @@ async function detectSpraying(ipHash) {
       [ipHash],
     ));
     const r = rows[0];
-    if (r && r.accounts >= 5) {
+    if (!r || r.accounts < 5) return;
+    // alarm filtering: one alert per source per 15 minutes, not one per failed login
+    const { rowCount } = await asSystem((c) => c.query(
+      `SELECT 1 FROM app.security_events WHERE event_type = 'PASSWORD_SPRAYING_SUSPECTED' AND ip_hash = $1
+       AND created_at > now() - interval '15 minutes' LIMIT 1`, [ipHash],
+    ));
+    if (!rowCount) {
       await securityEvent({ severity: 'HIGH', type: 'PASSWORD_SPRAYING_SUSPECTED', ipHash, details: r });
     }
   } catch (_) { /* best effort */ }
