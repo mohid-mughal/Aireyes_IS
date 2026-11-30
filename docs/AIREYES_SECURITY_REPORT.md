@@ -77,6 +77,14 @@ Aireyes fixes these with signed JWT sessions and owner checks, a server-only ser
 
 Trust boundaries: browser ↔ API (internet), API ↔ database, API ↔ third-party APIs, and the source repository (public GitHub).
 
+### Security assumptions
+
+1. The hosting platforms (Vercel, Supabase) are trusted to isolate tenants, terminate TLS correctly and keep environment variables confidential.
+2. Third-party APIs (OpenWeather, Gemini, Groq, Gmail) return non-malicious data, but their text output is still treated as untrusted when rendered.
+3. Users' devices and browsers are not compromised; a malware-infected browser is out of scope.
+4. Operators keep `.env` files and the Supabase service-role key private and rotate them when exposed.
+5. Only the team's own deployments and databases are tested. All testing used test accounts and the team's own Supabase projects, as the project brief requires.
+
 ## 1.3 CIA security requirements
 
 | ID | Property | Requirement | Applies to |
@@ -425,7 +433,13 @@ for i in $(seq 1 12); do curl -s -o /dev/null -w "%{http_code} " -X POST "$NEW_A
 | S7 | Response headers before and after | `docs/evidence/s7-headers.png` |
 | S8 | Both apps running side by side | `docs/evidence/s8-side-by-side.png` |
 
-## 5.5 Measured results
+## 5.5 What the demonstration proves and what it does not
+
+**It proves** that, for the tested endpoints and inputs: requests without a valid token are rejected; a valid token cannot be used on another user's resources; forged, `alg: none` and expired tokens fail; client-supplied identities are ignored; privileged actions need the admin role or cron secret; weak passwords, malformed emails, HTML names, oversized bodies and non-https URLs are rejected; repeated failed logins are throttled; security headers and the CORS allow-list are in place; and the public anon key can no longer read the database.
+
+**It does not prove** that the system is free of vulnerabilities. The tests cover known attack paths, not unknown ones; they run against an in-memory fake database, so the real RLS behaviour is shown separately by the live demo; rate limits are per serverless instance, so a distributed attacker could exceed them; there is no penetration test of the frontend for XSS, no load test, and no check of third-party platform security. Leaked credentials remain valid until they are rotated.
+
+## 5.6 Measured results
 
 | Metric | Airyze | Aireyes |
 |---|---|---|
