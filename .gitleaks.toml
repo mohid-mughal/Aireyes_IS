@@ -1,0 +1,12 @@
+# gitleaks configuration: default rules, plus an allowlist for test fixtures.
+# Files under the test folders only contain throwaway values such as a demo
+# password; real secrets live in Vercel env vars and the off-repo secrets folder.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "test-only fixtures"
+paths = [
+  '''^backend/test/''',
+  '''^backend/security-tests/''',
+]
