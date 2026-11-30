@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { api, refresh, setAccessToken, setSignedOutHandler } from './api';
+import { api, mayHaveSession, refresh, setAccessToken, setSignedOutHandler } from './api';
 
 const AuthCtx = createContext(null);
 
@@ -30,6 +30,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     setSignedOutHandler((e) => signOutLocal(e && e.message ? e.message : 'Your session ended. Please sign in again.'));
+    if (!mayHaveSession()) { setReady(true); return () => clearTimeout(timer.current); }
     refresh().then((b) => { setUser(b.user); schedule(b.expiresIn); }).catch(() => {}).finally(() => setReady(true));
     return () => clearTimeout(timer.current);
   }, [schedule, signOutLocal]);

@@ -1,3 +1,4 @@
+import { BadgeCheck, Building2, FileText, Stethoscope, UserRound, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, download, qs } from '../../lib/api';
@@ -10,10 +11,10 @@ import { AqiLine } from '../../ui/Charts';
 function Gate({ children }) {
   const app = useApi('/doctor/application');
   const { user } = useAuth();
-  if (!user.mfaEnabled) return <Page title="Doctor console"><Alert kind="warn">Set up two-step verification in <Link className="underline" to="/security">Account security</Link> first. It is required for doctors.</Alert></Page>;
+  if (!user.mfaEnabled) return <Page icon={Stethoscope} title="Doctor console"><Alert kind="warn">Set up two-step verification in <Link className="underline" to="/security">Account security</Link> first. It is required for doctors.</Alert></Page>;
   if (app.loading) return <Loading />;
   const st = app.data && app.data.application && app.data.application.verification_status;
-  if (st !== 'VERIFIED') return <Page title="Doctor console"><Alert kind="warn" title={`Verification: ${st ? st.toLowerCase().replace(/_/g, ' ') : 'not submitted'}`}>Patients and their data become available after an administrator verifies your licence. <Link className="font-semibold underline" to="/doctor/application">Open your application</Link></Alert></Page>;
+  if (st !== 'VERIFIED') return <Page icon={Stethoscope} title="Doctor console"><Alert kind="warn" title={`Verification: ${st ? st.toLowerCase().replace(/_/g, ' ') : 'not submitted'}`}>Patients and their data become available after an administrator verifies your licence. <Link className="font-semibold underline" to="/doctor/application">Open your application</Link></Alert></Page>;
   return children;
 }
 
@@ -30,7 +31,7 @@ export function Application() {
   const x = app.data && app.data.application;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   return (
-    <Page title="Professional verification" subtitle="Only verified doctors can connect with patients. Your licence number and documents are encrypted and seen only by administrators.">
+    <Page icon={BadgeCheck} title="Professional verification" subtitle="Only verified doctors can connect with patients. Your licence number and documents are encrypted and seen only by administrators.">
       {x && <Alert kind={x.verification_status === 'VERIFIED' ? 'ok' : 'info'} title={`Status: ${x.verification_status.toLowerCase().replace(/_/g, ' ')}`}>{x.verification_expires_at && `Valid until ${fmtDate(x.verification_expires_at)}. `}Changing your licence details sends the application back for review.</Alert>}
       <Card title="Details">
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={async (e) => { e.preventDefault(); if (await a.run(() => api.put('/doctor/application', f), (r) => r.message)) app.reload(); }}>
@@ -71,7 +72,7 @@ function PatientsInner() {
   const [code, setCode] = useState('');
   const a = useAction();
   return (
-    <Page title="My patients" subtitle="Patients who approved a connection. You see only what each patient chose to share, read-only, until they remove access. Every view is logged.">
+    <Page icon={Users} title="My patients" subtitle="Patients who approved a connection. You see only what each patient chose to share, read-only, until they remove access. Every view is logged.">
       <Card title="Connect with a patient">
         <form className="flex flex-wrap items-end gap-2" onSubmit={async (e) => { e.preventDefault(); if (await a.run(() => api.post('/links/redeem', { code }), (r) => r.message)) setCode(''); }}>
           <div className="w-56"><Field label="Patient's link code"><Input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="XXXX-XXXX" required maxLength={12} /></Field></div>
@@ -101,7 +102,7 @@ function PatientViewInner() {
   const s = useApi(`/doctor/patients/${id}/summary${qs({ from: `${range.from}T00:00:00Z`, to: `${range.to}T23:59:59Z` })}`);
   const d = s.data;
   return (
-    <Page title={d ? d.patient.name : 'Patient'} subtitle="Read-only view of the information this patient chose to share." actions={<Link to="/doctor"><Button kind="secondary">← Patients</Button></Link>}>
+    <Page icon={UserRound} title={d ? d.patient.name : 'Patient'} subtitle="Read-only view of the information this patient chose to share." actions={<Link to="/doctor"><Button kind="secondary">← Patients</Button></Link>}>
       <ErrorNote error={s.error} />{s.loading && <Loading />}
       {d && (
         <>
@@ -144,7 +145,7 @@ function DoctorReportsInner() {
   const one = useApi(id ? `/doctor/reports/${id}` : null);
   const r = one.data && one.data.report;
   return (
-    <Page title="Shared reports" subtitle="Reports patients shared with you. Read-only, time-limited and integrity-checked.">
+    <Page icon={FileText} title="Shared reports" subtitle="Reports patients shared with you. Read-only, time-limited and integrity-checked.">
       {id && (
         <Card title="Report" actions={r && <Button kind="secondary" onClick={() => download(`/doctor/reports/${id}/pdf`, 'report.pdf')}>Download PDF</Button>}>
           <ErrorNote error={one.error} />
@@ -190,7 +191,7 @@ function ClinicsInner() {
     if (await a.run(() => (edit ? api.put(`/clinics/${edit}`, body) : api.post('/clinics', body)))) { setF(empty); setEdit(null); list.reload(); }
   }
   return (
-    <Page title="Clinics" subtitle="Where and when patients can see you. Shown on your public verified profile.">
+    <Page icon={Building2} title="Clinics" subtitle="Where and when patients can see you. Shown on your public verified profile.">
       <Card title={edit ? 'Edit clinic' : 'Add clinic'}>
         <form className="space-y-3" onSubmit={save}>
           <div className="grid gap-3 sm:grid-cols-2">

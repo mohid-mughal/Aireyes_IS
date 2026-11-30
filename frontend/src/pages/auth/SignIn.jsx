@@ -5,6 +5,7 @@ import { useAuth } from '../../lib/auth';
 import { useAction } from '../../lib/hooks';
 import { Alert, Button, ErrorNote, Field, Input, Tabs } from '../../ui/kit';
 import AuthShell from './AuthShell';
+import { SecretInput } from './Register';
 
 export default function SignIn() {
   const { accept, notice, setNotice } = useAuth();
@@ -43,7 +44,7 @@ export default function SignIn() {
           </Field>
           {a.ok && <Alert kind="ok">{a.ok}</Alert>}
           <ErrorNote error={a.error} />
-          <Button type="submit" busy={a.busy} className="w-full">Verify and sign in</Button>
+          <Button type="submit" size="lg" busy={a.busy} className="w-full">Verify and sign in</Button>
           <button type="button" className="text-sm text-slate-500 hover:underline" onClick={() => { setChallenge(null); a.setError(null); }}>Start again</button>
         </form>
       </AuthShell>
@@ -51,11 +52,11 @@ export default function SignIn() {
   }
 
   return (
-    <AuthShell title="Sign in" subtitle="Air quality guidance for people living with asthma." footer={<>New to AirEyes? <Link className="font-medium text-brand-700 hover:underline" to="/register">Create an account</Link></>}>
+    <AuthShell title="Welcome back" subtitle="Sign in to see the air around you and plan your day." footer={<>New to AirEyes? <Link className="font-medium text-brand-700 hover:underline" to="/register">Create an account</Link></>}>
       {notice && <Alert>{notice}</Alert>}
       <form onSubmit={submit} className="space-y-4">
         <Field label="E-mail"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required /></Field>
-        <Field label="Password"><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></Field>
+        <Field label="Password"><SecretInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></Field>
         {locked ? (
           <Alert kind="warn" title="Account temporarily locked">
             {a.error.message}
@@ -64,9 +65,9 @@ export default function SignIn() {
           </Alert>
         ) : <ErrorNote error={a.error} />}
         {a.error && a.error.code === 'EMAIL_NOT_VERIFIED' && <Link className="text-sm font-medium text-brand-700 underline" to={`/verify?email=${encodeURIComponent(email)}`}>Enter my verification code</Link>}
-        <Button type="submit" busy={a.busy} className="w-full">Sign in</Button>
+        <Button type="submit" size="lg" busy={a.busy} className="w-full">Sign in</Button>
       </form>
-      <div className="flex justify-between text-sm">
+      <div className="flex justify-between border-t border-slate-100 pt-4 text-sm">
         <Link className="text-brand-700 hover:underline" to="/forgot">Forgot password?</Link>
         <Link className="text-brand-700 hover:underline" to="/unlock">Locked out?</Link>
       </div>

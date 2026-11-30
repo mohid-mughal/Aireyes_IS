@@ -1,3 +1,4 @@
+import { BadgeCheck, Database, Flag, LayoutDashboard, ScrollText, ShieldAlert, Users as UsersIcon } from 'lucide-react';
 import { useState } from 'react';
 import { api, qs, request } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -17,7 +18,7 @@ export function Overview() {
   const v = useApi('/admin/audit/verify');
   const d = s.data;
   return (
-    <Page title="Administration" subtitle="Accounts, doctor verification and security monitoring. Administrators cannot see patient health data.">
+    <Page icon={LayoutDashboard} title="Administration" subtitle="Accounts, doctor verification and security monitoring. Administrators cannot see patient health data.">
       <ErrorNote error={s.error} />
       {d && (
         <div className="grid gap-3 sm:grid-cols-4">
@@ -44,7 +45,7 @@ export function Users() {
   const a = useAction();
   const act = async (path, body, what) => { const reason = askReason(what); if (!reason) return; await a.run(() => api.post(path, { ...body, reason }), (r) => r.message); list.reload(); };
   return (
-    <Page title="Users" subtitle="Search is by exact e-mail only, because addresses are stored encrypted.">
+    <Page icon={UsersIcon} title="Users" subtitle="Search is by exact e-mail only, because addresses are stored encrypted.">
       <Card>
         <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); setQ({ email: f.email || undefined, role: f.role || undefined, status: f.status || undefined }); }}>
           <div className="w-64"><Field label="E-mail"><Input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field></div>
@@ -79,7 +80,7 @@ export function Verification() {
   const list = useApi(`/admin/doctors?status=${status}`);
   const [flash, setFlash] = useState('');
   return (
-    <Page title="Doctor verification" subtitle="Check each licence against the registration authority before approving. Every decision and document view is logged.">
+    <Page icon={BadgeCheck} title="Doctor verification" subtitle="Check each licence against the registration authority before approving. Every decision and document view is logged.">
       <Tabs value={status} onChange={setStatus} tabs={['PENDING', 'VERIFIED', 'REJECTED', 'SUSPENDED_OR_EXPIRED'].map((s) => ({ value: s, label: s.toLowerCase().replace(/_/g, ' ') }))} />
       <ErrorNote error={list.error} />{flash && <Alert kind="ok">{flash}</Alert>}
       {list.data && !list.data.doctors.length && <Card><Empty>No applications here.</Empty></Card>}
@@ -127,7 +128,7 @@ export function Events() {
   const [open, setOpen] = useState('true');
   const list = useApi(`/admin/security-events?open=${open}`);
   return (
-    <Page title="Security events" subtitle="Lockouts, brute force, token theft, access denials, intrusion attempts and configuration problems. High and critical events are also e-mailed to the security contacts.">
+    <Page icon={ShieldAlert} title="Security events" subtitle="Lockouts, brute force, token theft, access denials, intrusion attempts and configuration problems. High and critical events are also e-mailed to the security contacts.">
       <Tabs value={open} onChange={setOpen} tabs={[{ value: 'true', label: 'Open' }, { value: 'false', label: 'All' }]} />
       <Card>
         <ErrorNote error={list.error} />
@@ -149,7 +150,7 @@ export function Audit() {
   const [q, setQ] = useState({});
   const list = useApi(`/admin/audit${qs(q)}`);
   return (
-    <Page title="Audit log" subtitle="Append-only and hash-chained: every row includes the hash of the one before, so any edit or deletion is detectable.">
+    <Page icon={ScrollText} title="Audit log" subtitle="Append-only and hash-chained: every row includes the hash of the one before, so any edit or deletion is detectable.">
       <Card>
         <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); setQ({ action: f.action || undefined, actorId: f.actorId || undefined }); }}>
           <div className="w-56"><Field label="Action starts with"><Input value={f.action} onChange={(e) => setF({ ...f, action: e.target.value })} placeholder="doctor.patient" /></Field></div>
@@ -177,7 +178,7 @@ export function Sources() {
   const [n, setN] = useState({ message: '', sourceId: '', validTo: '' });
   const a = useAction();
   return (
-    <Page title="Data sources & notices" subtitle="Mark a provider as degraded or down and tell users about data problems.">
+    <Page icon={Database} title="Data sources & notices" subtitle="Mark a provider as degraded or down and tell users about data problems.">
       <Card title="Sources">
         <Table rows={s.data && s.data.sources} cols={[
           { label: 'Name', key: 'name' }, { label: 'Type', key: 'source_type' }, { label: 'Coverage', key: 'coverage' },
@@ -207,7 +208,7 @@ export function Moderation() {
   const [notes, setNotes] = useState({});
   const a = useAction();
   return (
-    <Page title="Moderation" subtitle="Review flagged community content. You see pseudonyms only and no health data. Hidden content is kept so a decision can be reversed.">
+    <Page icon={Flag} title="Moderation" subtitle="Review flagged community content. You see pseudonyms only and no health data. Hidden content is kept so a decision can be reversed.">
       <Tabs value={status} onChange={setStatus} tabs={[{ value: 'OPEN', label: 'Open' }, { value: 'ESCALATED', label: 'Escalated' }, { value: 'RESOLVED', label: 'Resolved' }]} />
       <ErrorNote error={q.error || a.error} />
       {q.data && !q.data.items.length && <Card><Empty>Nothing to review.</Empty></Card>}

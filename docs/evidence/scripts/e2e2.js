@@ -24,7 +24,7 @@ async function signIn(page, email, pw, secret) {
 }
 async function register(page, email, name, type) {
   await page.goto(`${BASE}/register`);
-  if (type) await page.getByLabel('I am a').selectOption(type);
+  if (type) await page.getByRole('radio', { name: type === 'DOCTOR' ? /Doctor/ : /Patient/ }).click();
   await page.getByLabel('Full name').fill(name);
   await page.getByLabel('E-mail', { exact: true }).fill(email);
   await page.locator('input[type=password]').fill(PW);
@@ -49,7 +49,7 @@ async function enableMfa(page) {
 
 (async () => {
   const b = await chromium.launch();
-  const mk = async () => (await b.newContext({ viewport: { width: 1280, height: 860 } })).newPage();
+  const mk = async () => (await b.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: 'reduce' })).newPage();
   const errors = [];
   const admin = await mk(); const doc = await mk(); const pat = await mk();
   for (const p of [admin, doc, pat]) p.on('pageerror', (e) => errors.push(String(e)));
@@ -120,7 +120,7 @@ async function enableMfa(page) {
   await pat.goto(`${BASE}/doctors`);
   await pat.waitForTimeout(1500); await shot(pat, 'debug', true);
   await pat.waitForSelector('text=wants to connect');
-  await pat.getByLabel('Consultation reports I share').check();
+  await pat.getByRole('checkbox', { name: 'Consultation reports I share' }).click();
   await shot(pat, '18-patient-approve-scope', true);
   await pat.getByRole('button', { name: 'Approve', exact: true }).click();
   await pat.waitForSelector('text=Doctors with access');
