@@ -132,10 +132,10 @@ export function Events() {
       <Card>
         <ErrorNote error={list.error} />
         <Table rows={list.data && list.data.events} empty="No open events." cols={[
-          { label: 'When', render: (e) => fmt(e.created_at) },
+          { label: 'When', render: (e) => <span className="whitespace-nowrap text-xs">{fmt(e.created_at)}</span> },
           { label: 'Severity', render: (e) => <Badge color={SEV[e.severity]}>{e.severity}</Badge> },
           { label: 'Event', render: (e) => <code className="text-xs">{e.event_type}</code> },
-          { label: 'Details', render: (e) => <code className="text-xs break-all">{JSON.stringify(e.details).slice(0, 160)}</code> },
+          { label: 'Details', render: (e) => <span className="block max-w-xs text-xs break-words text-slate-600">{Object.entries(e.details || {}).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' · ').slice(0, 160) || '—'}</span> },
           { label: 'Source', render: (e) => <span className="text-xs">{e.ip_hash ? `ip#${e.ip_hash.slice(0, 8)}` : '—'}{e.user_id ? ` · user ${e.user_id.slice(0, 8)}` : ''}</span> },
           { label: '', render: (e) => (e.acknowledged_at ? <span className="text-xs text-slate-500">ack {fmt(e.acknowledged_at)}</span> : <Button kind="ghost" onClick={async () => { await api.post(`/admin/security-events/${e.id}/ack`); list.reload(); }}>Acknowledge</Button>) },
         ]} />
@@ -160,7 +160,7 @@ export function Audit() {
       <Card>
         <ErrorNote error={list.error} />
         <Table rows={list.data && list.data.entries} cols={[
-          { label: '#', key: 'id' }, { label: 'When', render: (e) => fmt(e.created_at) },
+          { label: '#', key: 'id' }, { label: 'When', render: (e) => <span className="whitespace-nowrap text-xs">{fmt(e.created_at)}</span> },
           { label: 'Actor', render: (e) => <span className="text-xs">{e.actor_role || '—'} {e.actor_id ? e.actor_id.slice(0, 8) : ''}</span> },
           { label: 'Action', render: (e) => <code className="text-xs">{e.action}</code> },
           { label: 'Target', render: (e) => <span className="text-xs">{e.target_type || ''} {e.target_id ? String(e.target_id).slice(0, 8) : ''}</span> },
