@@ -1,0 +1,15 @@
+require('/home/user/aireyes_is/backend/test/env.js');
+process.env.NODE_ENV = 'development';
+process.env.ALLOWED_ORIGINS = 'http://localhost:5050';
+process.env.APP_URL = 'http://localhost:5050';
+process.env.RATE_AUTH_IP_15M = '500'; process.env.RATE_OTP_SEND_HOUR = '100'; process.env.RATE_GLOBAL_PER_MIN = '2000';
+const path = require('path');
+const express = require('/home/user/aireyes_is/backend/node_modules/express');
+const api = require('/home/user/aireyes_is/backend/src/app');
+const dist = '/home/user/aireyes_is/frontend/dist';
+const web = express();
+web.use((req, res, next) => (req.path.startsWith('/v1') ? api(req, res, next) : next()));
+web.get('/__outbox', (req, res) => res.json(require('/home/user/aireyes_is/backend/src/services/mailer').outbox.slice(-20)));
+web.use(express.static(dist));
+web.use((req, res) => res.sendFile(path.join(dist, 'index.html')));
+web.listen(5050, () => console.log('up 5050'));

@@ -7,7 +7,7 @@
   "crons": [{ "path": "/v1/jobs/run/all", "schedule": "0 3 * * *" }],
   "rewrites": [
     { "source": "/v1/:path*", "destination": "/api" },
-    { "source": "/((?!assets/|api/|v1/|icons/|sw.js|manifest.webmanifest|favicon.ico).*)", "destination": "/index.html" }
+    { "source": "/((?!assets/|api/|v1/|icons/|sw.js|manifest.webmanifest).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

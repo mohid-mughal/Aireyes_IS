@@ -25,13 +25,13 @@ export default function Layout() {
   return (
     <div className="min-h-full lg:flex">
       <a href="#main" className="sr-only focus:not-sr-only">Skip to content</a>
-      <aside className={cx('fixed inset-y-0 left-0 z-30 w-64 transform border-r border-slate-200 bg-white transition lg:static lg:translate-x-0', open ? 'translate-x-0' : '-translate-x-full')}>
+      <aside className={cx('fixed inset-y-0 left-0 z-30 flex w-64 flex-col transform border-r border-slate-200 bg-white transition lg:sticky lg:top-0 lg:h-screen lg:translate-x-0', open ? 'translate-x-0' : '-translate-x-full')}>
         <div className="flex h-16 items-center gap-2 border-b border-slate-100 px-5">
-          <img src="/icons/logo.png" alt="" className="h-8 w-8" />
+          <img src="/icons/icon.svg" alt="" className="h-8 w-8" />
           <span className="text-lg font-semibold">AirEyes</span>
           <span className="ml-auto rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700">{user.role === 'ADMINISTRATOR' ? 'ADMIN' : user.role}</span>
         </div>
-        <nav className="h-[calc(100%-8rem)] overflow-y-auto p-3" aria-label="Main">
+        <nav className="flex-1 overflow-y-auto p-3" aria-label="Main">
           {items.map(([to, label]) => (
             <NavLink key={to} to={to} end={to === '/' || to === '/doctor' || to === '/admin'} onClick={() => setOpen(false)}
               className={({ isActive }) => cx('flex items-center justify-between rounded-lg px-3 py-2 text-sm', isActive ? 'bg-brand-50 font-semibold text-brand-700' : 'text-slate-700 hover:bg-slate-50')}>

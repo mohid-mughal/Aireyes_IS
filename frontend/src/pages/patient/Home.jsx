@@ -20,7 +20,7 @@ export default function Home() {
   return (
     <Page title={`Hello, ${user.fullName.split(' ')[0]}`} subtitle="Air quality where you are, what is coming, and how it has been.">
       <Card><LocationPicker value={loc} onChange={setLoc} /></Card>
-      {mon.data && mon.data.state !== 'ACTIVE' && <Alert>Personal monitoring is {mon.data.state.replace('_', ' ').toLowerCase()}. <Link className="font-semibold underline" to="/monitoring">Turn it on</Link> to build your hourly exposure history and Air Story.</Alert>}
+      {mon.data && mon.data.state !== 'ACTIVE' && <Alert>{{ CONSENT_NEEDED: 'Personal monitoring needs your permission.', OFF: 'Personal monitoring is off.', PAUSED: 'Personal monitoring is paused.' }[mon.data.state]} <Link className="font-semibold underline" to="/monitoring">Turn it on</Link> to build your hourly exposure history and Air Story.</Alert>}
       {!loc && <Card><p className="text-sm text-slate-600">Choose a place to see its air quality.</p></Card>}
       {loc && (
         <div className="grid gap-5 lg:grid-cols-3">

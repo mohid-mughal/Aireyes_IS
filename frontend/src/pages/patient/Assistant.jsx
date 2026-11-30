@@ -43,7 +43,7 @@ export default function Assistant() {
           <ul className="space-y-2 text-sm">
             {convs.data && convs.data.conversations.map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-2">
-                <button type="button" className="truncate text-left hover:underline" onClick={() => { setConv(c.id); setMsgs(c.messages.map((m) => ({ role: m.role, content: m.content, guardrail: m.guardrail_result }))); }}>{fmt(c.created_at)}</button>
+                <button type="button" className="truncate text-left hover:underline" onClick={() => { setConv(c.id); setMsgs(c.messages.map((m) => ({ role: m.role, content: m.content, guardrail: m.guardrail }))); }}>{fmt(c.started_at)} {c.is_personalised && '· personal'}</button>
                 <Confirm text="Delete?" onConfirm={async () => { await api.del(`/assistant/conversations/${c.id}`); if (conv === c.id) { setConv(null); setMsgs([]); } convs.reload(); }}>✕</Confirm>
               </li>
             ))}
