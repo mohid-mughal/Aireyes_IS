@@ -1,5 +1,5 @@
 {
-  "name": "frontend",
+  "name": "aireyes-web",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,12 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "axios": "^1.13.2",
-    "canvas-confetti": "^1.9.4",
     "chart.js": "^4.5.1",
-    "chartjs-adapter-date-fns": "^3.0.0",
-    "chartjs-chart-matrix": "^3.0.0",
     "leaflet": "^1.9.4",
+    "qrcode": "^1.5.4",
     "react": "^19.2.0",
     "react-chartjs-2": "^5.3.1",
     "react-dom": "^19.2.0",

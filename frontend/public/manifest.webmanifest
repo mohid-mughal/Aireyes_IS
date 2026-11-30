@@ -1,0 +1,11 @@
+{
+  "name": "AirEyes",
+  "short_name": "AirEyes",
+  "description": "Air-quality guidance and exposure history for people living with asthma.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0e7c6b",
+  "icons": [{ "src": "/icons/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}

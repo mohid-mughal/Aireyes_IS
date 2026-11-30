@@ -1,5 +1,12 @@
 {
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4.1.17"
+  "name": "aireyes",
+  "private": true,
+  "description": "AirEyes: SRS v1.21 / SDD v1.0 implementation with an information-security layer (NUST MCS InfoSec project)",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "test": "npm test --prefix backend",
+    "build": "npm run build --prefix frontend",
+    "dev:api": "npm run dev --prefix backend",
+    "dev:web": "npm run dev --prefix frontend"
   }
 }

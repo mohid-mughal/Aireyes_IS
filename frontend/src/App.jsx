@@ -1,253 +1,105 @@
-import { BrowserRouter as Router, Routes, Route, Link, Navigate } from "react-router-dom";
-import Dashboard from "./pages/Dashboard";
-import CrowdSourced from "./pages/CrowdSourced";
-import BadgesQuizzes from "./pages/BadgesQuizzes";
-import WelcomeScreen from "./pages/WelcomeScreen";
-import Onboarding from "./pages/Onboarding";
-import { useState, useEffect } from "react";
-import { getCurrentUser, logout as logoutUser } from "./api/authService";
-import { getHealthProfile } from "./api/profileService";
-import AuthModal from "./components/AuthModal";
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './lib/auth';
+import Layout from './ui/Layout';
+import { Loading } from './ui/kit';
+import SignIn from './pages/auth/SignIn';
+import Register from './pages/auth/Register';
+import { Forgot, Unlock, Verify } from './pages/auth/Recover';
+import ForcedChange from './pages/auth/ForcedChange';
 
-function App() {
-  const [user, setUser] = useState(() => getCurrentUser());
-  const [healthProfile, setHealthProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [showAuthModal, setShowAuthModal] = useState(false);
+const Home = lazy(() => import('./pages/patient/Home'));
+const Story = lazy(() => import('./pages/patient/Story'));
+const Journal = lazy(() => import('./pages/patient/Journal'));
+const Monitoring = lazy(() => import('./pages/patient/Monitoring'));
+const Assistant = lazy(() => import('./pages/patient/Assistant'));
+const Planner = lazy(() => import('./pages/patient/Planner'));
+const RoutesPage = lazy(() => import('./pages/patient/Routes'));
+const Community = lazy(() => import('./pages/patient/Community'));
+const Doctors = lazy(() => import('./pages/patient/Doctors'));
+const Reports = lazy(() => import('./pages/patient/Reports'));
+const Profile = lazy(() => import('./pages/patient/Profile'));
+const Privacy = lazy(() => import('./pages/patient/Privacy'));
+const Security = lazy(() => import('./pages/common/Security'));
+const Notifications = lazy(() => import('./pages/common/Notifications'));
+const doctor = () => import('./pages/doctor/Doctor');
+const Application = lazy(() => doctor().then((m) => ({ default: m.Application })));
+const Patients = lazy(() => doctor().then((m) => ({ default: m.Patients })));
+const PatientView = lazy(() => doctor().then((m) => ({ default: m.PatientView })));
+const DoctorReports = lazy(() => doctor().then((m) => ({ default: m.DoctorReports })));
+const Clinics = lazy(() => doctor().then((m) => ({ default: m.Clinics })));
+const admin = () => import('./pages/admin/Admin');
+const Overview = lazy(() => admin().then((m) => ({ default: m.Overview })));
+const Users = lazy(() => admin().then((m) => ({ default: m.Users })));
+const Verification = lazy(() => admin().then((m) => ({ default: m.Verification })));
+const Events = lazy(() => admin().then((m) => ({ default: m.Events })));
+const Audit = lazy(() => admin().then((m) => ({ default: m.Audit })));
+const Sources = lazy(() => admin().then((m) => ({ default: m.Sources })));
+const Moderation = lazy(() => admin().then((m) => ({ default: m.Moderation })));
 
-  // Check authentication and health profile on mount
-  useEffect(() => {
-    const checkAuthAndProfile = async () => {
-      const currentUser = getCurrentUser();
-      setUser(currentUser);
+const HOME = { PATIENT: '/', DOCTOR: '/doctor', ADMINISTRATOR: '/admin', MODERATOR: '/moderation' };
 
-      if (currentUser) {
-        try {
-          const profileData = await getHealthProfile();
-          setHealthProfile(profileData.health_profile);
-        } catch (error) {
-          console.error('Error fetching health profile:', error);
-        }
-      }
+/** Client-side role routing is for convenience only; the API enforces every permission. */
+function Only({ roles, children }) {
+  const { user } = useAuth();
+  return roles.includes(user.role) ? children : <Navigate to={HOME[user.role]} replace />;
+}
 
-      setLoading(false);
-    };
-
-    checkAuthAndProfile();
-  }, []);
-
-  // Listen for auth changes
-  useEffect(() => {
-    const handleAuthChange = async () => {
-      const currentUser = getCurrentUser();
-      setUser(currentUser);
-
-      if (currentUser) {
-        try {
-          const profileData = await getHealthProfile();
-          setHealthProfile(profileData.health_profile);
-        } catch (error) {
-          console.error('Error fetching health profile:', error);
-        }
-      } else {
-        setHealthProfile(null);
-      }
-    };
-
-    window.addEventListener('authChange', handleAuthChange);
-    return () => window.removeEventListener('authChange', handleAuthChange);
-  }, []);
-
-  const handleAuthSuccess = (userData) => {
-    setUser(userData);
-    setShowAuthModal(false);
-    // Dispatch custom event to notify all components
-    window.dispatchEvent(new Event('authChange'));
-  };
-
-  const handleOnboardingComplete = async () => {
-    // Refresh health profile after onboarding
-    if (user) {
-      try {
-        const profileData = await getHealthProfile();
-        setHealthProfile(profileData.health_profile);
-      } catch (error) {
-        console.error('Error fetching health profile:', error);
-      }
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-      await logoutUser();
-      setUser(null);
-      setHealthProfile(null);
-      // Dispatch custom event to notify all components
-      window.dispatchEvent(new Event('authChange'));
-    } catch (error) {
-      console.error('Error during logout:', error);
-      // Still clear state even if sync fails
-      setUser(null);
-      setHealthProfile(null);
-      window.dispatchEvent(new Event('authChange'));
-    }
-  };
-
-  // Show loading state while checking auth
-  if (loading) {
+function AppRoutes() {
+  const { user, ready } = useAuth();
+  if (!ready) return <div className="flex h-full items-center justify-center"><Loading label="Starting AirEyes…" /></div>;
+  if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl text-gray-600">Loading...</div>
-      </div>
+      <Routes>
+        <Route path="/signin" element={<SignIn />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/verify" element={<Verify />} />
+        <Route path="/forgot" element={<Forgot />} />
+        <Route path="/unlock" element={<Unlock />} />
+        <Route path="*" element={<Navigate to="/signin" replace />} />
+      </Routes>
     );
   }
-
-  // Determine which page to show based on auth and profile status
-  const getHomePage = () => {
-    if (!user) {
-      return <WelcomeScreen onAuthSuccess={handleAuthSuccess} />;
-    }
-    if (!healthProfile) {
-      return <Onboarding user={user} onComplete={handleOnboardingComplete} />;
-    }
-    return <Navigate to="/dashboard" replace />;
-  };
-
+  if (user.mustChangePassword) return <ForcedChange />;
+  const P = ['PATIENT'];
   return (
-    <Router>
-      {/* Routes */}
+    <Suspense fallback={<Loading />}>
       <Routes>
-        {/* Home route - shows WelcomeScreen, Onboarding, or redirects to Dashboard */}
-        <Route path="/" element={getHomePage()} />
-
-        {/* Dashboard route - requires auth and health profile */}
-        <Route
-          path="/dashboard"
-          element={
-            user && healthProfile ? (
-              <>
-                {/* Top Navigation Bar */}
-                <header className="bg-white/80 backdrop-blur-md shadow-md border-b border-gray-200/50 sticky top-0 z-50">
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between">
-                    <div className="flex items-center gap-6">
-                      <Link
-                        to="/dashboard"
-                        className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent hover:from-blue-700 hover:to-indigo-700 transition-all"
-                      >
-                        🌬️ AIRYZE AQI MONITOR
-                      </Link>
-                      <nav className="hidden md:flex items-center gap-4">
-                        <Link
-                          to="/dashboard"
-                          className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                        >
-                          Dashboard
-                        </Link>
-                        <Link
-                          to="/crowd-sourced"
-                          className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                        >
-                          Crowd Sourced
-                        </Link>
-                      </nav>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm text-gray-600 hidden sm:inline">
-                        Welcome, <span className="font-semibold">{user.name}</span>
-                      </span>
-                      <button
-                        onClick={handleLogout}
-                        className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
-                      >
-                        Logout
-                      </button>
-                    </div>
-                  </div>
-                </header>
-                <Dashboard user={user} healthProfile={healthProfile} />
-              </>
-            ) : (
-              <Navigate to="/" replace />
-            )
-          }
-        />
-
-        {/* Crowd Sourced route - requires auth */}
-        <Route
-          path="/crowd-sourced"
-          element={
-            user ? (
-              <>
-                {/* Top Navigation Bar */}
-                <header className="bg-white/80 backdrop-blur-md shadow-md border-b border-gray-200/50 sticky top-0 z-50">
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between">
-                    <div className="flex items-center gap-6">
-                      <Link
-                        to="/dashboard"
-                        className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent hover:from-blue-700 hover:to-indigo-700 transition-all"
-                      >
-                        🌬️ AIRYZE AQI MONITOR
-                      </Link>
-                      <nav className="hidden md:flex items-center gap-4">
-                        <Link
-                          to="/dashboard"
-                          className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                        >
-                          Dashboard
-                        </Link>
-                        <Link
-                          to="/crowd-sourced"
-                          className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                        >
-                          Crowd Sourced
-                        </Link>
-                      </nav>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm text-gray-600 hidden sm:inline">
-                        Welcome, <span className="font-semibold">{user.name}</span>
-                      </span>
-                      <button
-                        onClick={handleLogout}
-                        className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
-                      >
-                        Logout
-                      </button>
-                    </div>
-                  </div>
-                </header>
-                <CrowdSourced />
-              </>
-            ) : (
-              <Navigate to="/" replace />
-            )
-          }
-        />
-
-        {/* Badges & Quizzes route - requires auth and health profile */}
-        <Route
-          path="/badges"
-          element={
-            user && healthProfile ? (
-              <BadgesQuizzes user={user} healthProfile={healthProfile} />
-            ) : (
-              <Navigate to="/" replace />
-            )
-          }
-        />
-
-        {/* Catch all - redirect to home */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route element={<Layout />}>
+          <Route index element={user.role === 'PATIENT' ? <Home /> : <Navigate to={HOME[user.role]} replace />} />
+          <Route path="story" element={<Only roles={P}><Story /></Only>} />
+          <Route path="journal" element={<Only roles={P}><Journal /></Only>} />
+          <Route path="monitoring" element={<Only roles={P}><Monitoring /></Only>} />
+          <Route path="assistant" element={<Only roles={P}><Assistant /></Only>} />
+          <Route path="planner" element={<Only roles={P}><Planner /></Only>} />
+          <Route path="routes" element={<Only roles={P}><RoutesPage /></Only>} />
+          <Route path="doctors" element={<Only roles={P}><Doctors /></Only>} />
+          <Route path="reports" element={<Only roles={P}><Reports /></Only>} />
+          <Route path="profile" element={<Only roles={P}><Profile /></Only>} />
+          <Route path="privacy" element={<Only roles={P}><Privacy /></Only>} />
+          <Route path="community" element={<Only roles={['PATIENT', 'DOCTOR', 'MODERATOR', 'ADMINISTRATOR']}><Community /></Only>} />
+          <Route path="doctor" element={<Only roles={['DOCTOR']}><Patients /></Only>} />
+          <Route path="doctor/application" element={<Only roles={['DOCTOR']}><Application /></Only>} />
+          <Route path="doctor/patients/:id" element={<Only roles={['DOCTOR']}><PatientView /></Only>} />
+          <Route path="doctor/reports" element={<Only roles={['DOCTOR']}><DoctorReports /></Only>} />
+          <Route path="doctor/reports/:id" element={<Only roles={['DOCTOR']}><DoctorReports /></Only>} />
+          <Route path="doctor/clinics" element={<Only roles={['DOCTOR']}><Clinics /></Only>} />
+          <Route path="admin" element={<Only roles={['ADMINISTRATOR']}><Overview /></Only>} />
+          <Route path="admin/users" element={<Only roles={['ADMINISTRATOR']}><Users /></Only>} />
+          <Route path="admin/doctors" element={<Only roles={['ADMINISTRATOR']}><Verification /></Only>} />
+          <Route path="admin/events" element={<Only roles={['ADMINISTRATOR']}><Events /></Only>} />
+          <Route path="admin/audit" element={<Only roles={['ADMINISTRATOR']}><Audit /></Only>} />
+          <Route path="admin/sources" element={<Only roles={['ADMINISTRATOR']}><Sources /></Only>} />
+          <Route path="moderation" element={<Only roles={['MODERATOR', 'ADMINISTRATOR']}><Moderation /></Only>} />
+          <Route path="notifications" element={<Notifications />} />
+          <Route path="security" element={<Security />} />
+          <Route path="*" element={<Navigate to={HOME[user.role]} replace />} />
+        </Route>
       </Routes>
-
-      {/* Auth Modal */}
-      <AuthModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        onAuthSuccess={handleAuthSuccess}
-      />
-    </Router>
+    </Suspense>
   );
 }
 
-export default App;
+export default function App() {
+  return <BrowserRouter><AuthProvider><AppRoutes /></AuthProvider></BrowserRouter>;
+}
