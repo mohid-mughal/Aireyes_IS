@@ -11,9 +11,9 @@ const demo = fs.existsSync(demoFile) ? JSON.parse(fs.readFileSync(demoFile, 'utf
 const TEAM = [
   ['M. Mohid Mughal (group lead)', 'Overall design and joining the parts together. Sign in security: password rules, password expiry, lock after 3 wrong tries, unlock by email code, MFA. Hosting, automatic checks and keeping keys secret.', 'D6, review of D4'],
   ['Sabahat ul Hasan', 'Finding the assets and judging the risks (STRIDE, likelihood and impact, risk strategies). Administrator screens and the doctor checking process.', 'D1, D2'],
-  ['Danyal Munib', 'Database security: RLS rules, the limited database account, trigger checks, encryption of sensitive fields, key versions and encrypted backups.', 'D3'],
   ['Ahmed Javed', 'Session and web security: JWT tokens that change on every refresh, CSRF protection, security headers and CSP, input checks, the attack pattern filter and alerts.', 'D4, diagrams'],
-  ['Ahmad Zaheer', 'Patient and doctor linking, protection of consultation reports (hash check, watermark, cancel sharing), AI safety rules, automated tests and evidence.', 'D5, presentation'],
+  ['Daniyal Munib', 'Database security: RLS rules, the limited database account, trigger checks, encryption of sensitive fields, key versions and encrypted backups.', 'D3'],
+  ['Ahmed Zaheer', 'Patient and doctor linking, protection of consultation reports (hash check, watermark, cancel sharing), AI safety rules, automated tests and evidence.', 'D5, presentation'],
 ];
 
 // =====================================================================
@@ -139,7 +139,7 @@ const matrixTable = (() => {
 })();
 
 const D2 = {
-  meta: { kicker: 'Deliverable 2', title: 'Threats, Vulnerabilities and Risk Assessment', subtitle: 'What can go wrong, how likely it is, how bad it would be, and how we decided to handle each risk.', leads: 'Sabahat ul Hasan and Danyal Munib' },
+  meta: { kicker: 'Deliverable 2', title: 'Threats, Vulnerabilities and Risk Assessment', subtitle: 'What can go wrong, how likely it is, how bad it would be, and how we decided to handle each risk.', leads: 'Sabahat ul Hasan and Daniyal Munib' },
   blocks: [
     h1('1. Method'),
     p('We used the STRIDE method to find threats for every asset in Deliverable 1. We also looked at each place where data crosses from one zone to another: browser to API, API to database, API to outside services, and administrator to system. Each threat was given a **likelihood** from 1 (rare) to 5 (almost certain) and an **impact** from 1 (very small) to 5 (very serious). The risk score is likelihood times impact, measured before any control is added.'),
@@ -192,7 +192,7 @@ const D2 = {
 // D3
 // =====================================================================
 const D3 = {
-  meta: { kicker: 'Deliverable 3', title: 'Security Model and its Limitations', subtitle: 'The rules that decide who can see and change data in AirEyes, the security principles behind them, and where they stop.', leads: 'Danyal Munib and M. Mohid Mughal' },
+  meta: { kicker: 'Deliverable 3', title: 'Security Model and its Limitations', subtitle: 'The rules that decide who can see and change data in AirEyes, the security principles behind them, and where they stop.', leads: 'Daniyal Munib and M. Mohid Mughal' },
   blocks: [
     h1('1. The security model'),
     p('AirEyes joins three well known access control models. This way, no single check decides on its own who can see health data.'),
@@ -307,7 +307,7 @@ const matrixRows = () => {
 const mx = matrixRows();
 
 const D5 = {
-  meta: { kicker: 'Deliverable 5', title: 'Technical Demonstration', subtitle: 'Three of the proposed controls tested on the real application: password rules and lockout, role based access control, and logging and alerts.', leads: 'Ahmad Zaheer and Ahmed Javed' },
+  meta: { kicker: 'Deliverable 5', title: 'Technical Demonstration', subtitle: 'Three of the proposed controls tested on the real application: password rules and lockout, role based access control, and logging and alerts.', leads: 'Ahmed Zaheer and Ahmed Javed' },
   blocks: [
     h1('1. What we tested and how'),
     p('We tested three controls from Deliverable 4: **C1** (password rules, password expiry, lockout and unlock by email code), **C2** (role based access control that the database enforces) and **C5** (attack detection, logging and alerts).'),

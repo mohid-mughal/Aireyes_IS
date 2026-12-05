@@ -213,7 +213,7 @@ function render(blocks) {
 
 let numberingRefs = [];
 
-const MEMBERS = ['Sabahat ul Hasan', 'M. Mohid Mughal', 'Danyal Munib', 'Ahmed Javed', 'Ahmad Zaheer'];
+const MEMBERS = ['M. Mohid Mughal', 'Sabahat ul Hasan', 'Ahmed Javed', 'Daniyal Munib', 'Ahmed Zaheer'];
 
 // Title page: centred, plain, in the style of a university submission.
 function cover(meta) {
@@ -238,7 +238,7 @@ function cover(meta) {
     c('Submitted by', { size: 24, bold: true, after: 120 }),
     memberTable,
     c('Submitted to', { size: 24, bold: true, before: 360, after: 80 }),
-    c('Dr. Nazia Bibi', { size: 24, after: 600 }),
+    c('Lecturer Hira Khan', { size: 24, after: 600 }),
     c(meta.date || '5 December 2026', { size: 24, after: 0 }),
     new Paragraph({ children: [new PageBreak()] }),
     new Paragraph({ spacing: { after: 200 }, children: [new TextRun({ text: 'Lead authors: ', bold: true }), new TextRun({ text: meta.leads }), new TextRun({ text: meta.leads.includes('all members') ? '.' : '. All members reviewed this document.' })] }),

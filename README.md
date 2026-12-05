@@ -24,6 +24,6 @@ AirEyes is an air-quality and asthma companion built to the **AirEyes SRS v1.21 
 
 ## Team
 
-Sabahat ul Hasan · M. Mohid Mughal · Danyal Munib · Ahmed Javed · Ahmad Zaheer (BESE-29B). Supervisor: Dr. Nazia Bibi (NUST MCS).
+M. Mohid Mughal, Sabahat ul Hasan, Ahmed Javed, Daniyal Munib, Ahmed Zaheer (BESE-29B). Instructor: Lecturer Hira Khan (NUST MCS).
 
 Deliverables D1–D6 (Word and PDF) are built by `node docs/deliverables/build_docs.js` into `docs/deliverables/out/`; the D5 demonstration is `node backend/scripts/demo-d5.js`.

@@ -4,8 +4,8 @@
 **Baseline studied:** Airyze, the original AQI monitoring app (kept unchanged and deployed separately for comparison)
 **Specification:** AirEyes SRS v1.21 and SDD v1.0
 **Course:** Information Security, NUST Military College of Signals
-**Supervisor:** Dr. Nazia Bibi
-**Team:** Sabahat ul Hasan, M. Mohid Mughal, Danyal Munib, Ahmed Javed, Ahmad Zaheer (BESE-29B)
+**Instructor:** Lecturer Hira Khan
+**Team:** M. Mohid Mughal, Sabahat ul Hasan, Ahmed Javed, Daniyal Munib, Ahmed Zaheer (BESE-29B)
 **Date:** 30 November 2026
 
 | | Baseline (Airyze) | AirEyes v2 |
@@ -406,9 +406,9 @@ The baseline app was functional but insecure in its foundations: identity was as
 |---|---|---|
 | M. Mohid Mughal (lead) | Architecture and integration; authentication (password policy and ageing, lockout, MFA); deployment, CI and secrets | D6, D4 review |
 | Sabahat ul Hasan | Asset identification and risk assessment; administrator console and doctor verification | D1, D2 |
-| Danyal Munib | RLS policies, least-privilege database role, guard triggers, encryption, backups | D3 |
+| Daniyal Munib | RLS policies, least-privilege database role, guard triggers, encryption, backups | D3 |
 | Ahmed Javed | JWT and refresh tokens, CSRF, headers and CSP, validation, intrusion detection and alerting | D4, diagrams |
-| Ahmad Zaheer | Patient–doctor linking, report protection, AI guardrails, test suite and evidence | D5, presentation |
+| Ahmed Zaheer | Patient–doctor linking, report protection, AI guardrails, test suite and evidence | D5, presentation |
 
 All members contributed to the SRS/SDD, reviews, testing and the presentation. The formatted deliverables (Word and PDF) are in `docs/deliverables/out/`.
 
