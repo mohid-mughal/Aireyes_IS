@@ -6,7 +6,9 @@ This folder holds the evidence for the Milestone 2 report. It continues the Mile
 
 ## Try the prototype
 
-* Path: `/try` on any deployment of this branch, for example `https://<deployment>/try`.
+* Public link: **https://aireyes-hci-prototype.vercel.app/try** (a separate Vercel project that serves this branch;
+  the live AirEyes app is not changed).
+* Path: `/try` works on any deployment of this branch.
 * `/try` opens a **sample-data session** in that browser tab. No account is needed, nothing is sent to the
   server and nothing is kept after the tab is closed. It is labelled "Prototype with sample data" on every screen.
 * The sign-in page also has a link: "Try the prototype with sample data".
@@ -60,6 +62,4 @@ to the facts the model sees. Every answer still passes all eight guardrail stage
 1. **Real participant testing.** The test plan, consent form and questionnaires are ready, but no participant
    sessions have been run yet. Results tables in `05-evaluation.md` are marked PENDING and must be filled with real data.
 2. **The questionnaire from Milestone 1 (Table 2)** still needs real responses. The Google Form for it is in `questionnaire/`.
-3. **Public link.** Preview deployments of the AirEyes project are behind Vercel sign-in, so a public link needs
-   either Vercel preview protection turned off or a separate public project for the prototype.
-4. Individual contributions (`07-contributions.md`).
+3. Individual contributions (`07-contributions.md`).

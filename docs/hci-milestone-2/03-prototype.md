@@ -12,7 +12,7 @@ The prototype is built **inside the real AirEyes web app** (React 19, Tailwind C
 * It reuses the existing AirEyes components (chips, provenance block, confirmation dialog, disclaimer), which is
   usability requirement UR9 (consistency).
 * A **prototype mode** (`/try`) uses built-in sample data so that anyone can use it through a link without an
-  account, and no health data is involved in the usability test.
+  account, and no health data is involved in the usability test. Link: https://aireyes-hci-prototype.vercel.app/try
 
 Decision left open in Milestone 1 (section 2.5): *do presets bypass the language model?* Yes for the verdict, no for
 the explanation. The verdict, chart and table are computed straight from the AQI data (about 1 to 2 seconds),
