@@ -52,7 +52,7 @@ export default function SignIn() {
   }
 
   return (
-    <AuthShell title="Welcome back" subtitle="Sign in to see the air around you and plan your day." footer={<>New to AirEyes? <Link className="font-medium text-brand-700 hover:underline" to="/register">Create an account</Link></>}>
+    <AuthShell title="Welcome back" subtitle="Sign in to see the air around you and plan your day." footer={<>New to AirEyes? <Link className="font-medium text-brand-700 hover:underline" to="/register">Create an account</Link><span className="mt-2 block"><a className="font-medium text-brand-700 hover:underline" href="/try">Try the prototype with sample data</a> (no account needed)</span></>}>
       {notice && <Alert>{notice}</Alert>}
       <form onSubmit={submit} className="space-y-4">
         <Field label="E-mail"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required /></Field>

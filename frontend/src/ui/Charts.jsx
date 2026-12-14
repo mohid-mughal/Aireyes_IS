@@ -10,7 +10,7 @@ const tooltip = { backgroundColor: '#0f1f2a', padding: 10, cornerRadius: 10, tit
 const grid = { color: 'rgba(148,163,184,0.18)', drawTicks: false };
 
 /** AQI over time; missing hours are left as gaps, never drawn as zero. */
-export function AqiLine({ points, label = 'AQI', height = 240 }) {
+export function AqiLine({ points, label = 'AQI', height = 240, ariaLabel }) {
   const data = {
     labels: points.map((p) => new Date(p.time).toLocaleString(undefined, { weekday: 'short', hour: 'numeric' })),
     datasets: [{
@@ -28,7 +28,7 @@ export function AqiLine({ points, label = 'AQI', height = 240 }) {
   };
   return (
     <div style={{ height }}>
-      <Line data={data} options={{
+      <Line aria-label={ariaLabel || `${label} chart, ${points.filter((p) => p.value !== null).length} values from ${points.length ? new Date(points[0].time).toLocaleString() : 'no data'}`} role="img" data={data} options={{
         maintainAspectRatio: false, interaction: { intersect: false, mode: 'index' },
         scales: { x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 6, padding: 8, maxRotation: 0, autoSkipPadding: 12 } }, y: { beginAtZero: true, suggestedMax: 160, grid, border: { display: false }, ticks: { padding: 8, maxTicksLimit: 5 } } },
         plugins: { tooltip: { ...tooltip, callbacks: { label: (c) => (c.parsed.y === null ? 'No data' : `${label} ${c.parsed.y} · ${catOf(c.parsed.y)}`) } } },

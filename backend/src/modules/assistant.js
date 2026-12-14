@@ -49,11 +49,19 @@ router.post('/messages', limiter('ai', { limit: config.rate.aiPerHour, windowSec
   conversationId: z.string().uuid().optional(),
   lat: z.number().min(-90).max(90).optional(),
   lon: z.number().min(-180).max(180).optional(),
+  // HCI Milestone 2: the reading shown in the interpretation bar, so the explanation covers exactly that reading
+  focus: z.object({
+    place: z.string().max(120).optional(),
+    pollutantLabel: z.string().max(40).optional(),
+    windowLabel: z.string().max(80).optional(),
+    verdict: z.object({ value: z.number().min(0).max(1000).nullable().optional(), category: z.string().max(40).optional() }).optional(),
+  }).optional(),
 }) }), async (req, res, next) => {
   try {
     const out = await asUser(req, async (c) => {
       const allowed = await hasConsent(c, req.user.id, 'AI_PERSONALISATION');
       const facts = await buildFacts(c, req.user.id, req.body, allowed);
+      if (req.body.focus) facts.reading = req.body.focus; // shown to the user as "How I read your question"; numbers still go through the fact verifier
       const r = await guard.run({ message: req.body.message, facts, personalisedAllowed: allowed, llm: req.app.locals.llm });
       let convId = req.body.conversationId;
       if (convId) {
