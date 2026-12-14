@@ -4,6 +4,7 @@ import { api, qs } from '../lib/api';
 import { locate, useApi } from '../lib/hooks';
 import { Button, Modal, cx } from './kit';
 import { useAuth } from '../lib/auth';
+import { suggestPlaces } from '../hci/places';
 
 export const CITIES = [
   { label: 'Islamabad', lat: 33.6844, lon: 73.0479 },
@@ -18,7 +19,7 @@ const same = (a, b) => a && b && Number(a.lat) === Number(b.lat) && Number(a.lon
 function PlaceChip({ active, icon: Icon = MapPin, children, onClick }) {
   return (
     <button type="button" onClick={onClick}
-      className={cx('inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition', active ? 'border-brand-500 bg-brand-50 text-brand-800 ring-2 ring-brand-100' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-ink')}>
+      className={cx('inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[15px] font-medium transition', active ? 'border-brand-500 bg-brand-50 text-brand-800 ring-2 ring-brand-100' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-ink')}>
       <Icon size={14} className={active ? 'text-brand-600' : 'text-slate-400'} />{children}
     </button>
   );
@@ -68,19 +69,30 @@ export default function LocationPicker({ value, onChange, allowSaved = true, aut
   }
   const locs = (saved.data && saved.data.locations) || [];
   const quick = locs.length ? [] : CITIES;
+  // Autocompletion (FR10): instant suggestions from saved and known places while typing; Search still asks the geocoder.
+  const sugg = q.trim().length >= 1 ? suggestPlaces(q, locs.map((l) => ({ ...l, lat: Number(l.lat), lon: Number(l.lon) })), 6) : [];
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <form onSubmit={search} className="flex w-full min-w-0 gap-2 sm:w-auto sm:max-w-md sm:flex-1">
           <span className="relative min-w-0 flex-1">
             <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400" />
-            <input aria-label="Search a city or area" placeholder="Search a city or area" value={q} onChange={(e) => setQ(e.target.value)}
+            <input aria-label="Search a city or area" placeholder="Type a place, for example G-9 or Gulberg" value={q} onChange={(e) => { setQ(e.target.value); setResults([]); setMsg(''); }}
+              role="combobox" aria-expanded={sugg.length > 0} aria-controls="place-suggestions" aria-autocomplete="list"
               className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-10 text-sm placeholder:text-slate-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 focus:outline-none" />
           </span>
           <Button type="submit" kind="secondary" busy={busy}>Search</Button>
         </form>
         <Button kind="soft" icon={LocateFixed} onClick={mine}>Use my location</Button>
       </div>
+      {sugg.length > 0 && (
+        <div className="rounded-xl border border-brand-100 bg-brand-50/40 p-2">
+          <div className="px-1.5 pb-1.5 text-xs font-medium text-slate-600">Suggestions</div>
+          <ul id="place-suggestions" role="listbox" aria-label="Suggested places" className="flex flex-wrap gap-2">
+            {sugg.map((p) => <li key={`${p.label}-${p.lat}`} role="option" aria-selected={false}><PlaceChip icon={p.saved ? Bookmark : MapPin} onClick={() => { onChange({ lat: Number(p.lat), lon: Number(p.lon), label: p.label }); setQ(''); }}>{p.label}</PlaceChip></li>)}
+          </ul>
+        </div>
+      )}
       {(locs.length > 0 || quick.length > 0) && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-slate-500">{locs.length ? 'Saved places' : 'Popular'}</span>

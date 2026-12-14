@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Bike, CalendarClock, CalendarX2, Check, ChevronDown, Clock, Dumbbell, Footprints, MapPin, Plus, ShoppingBag, Sparkles, Trash2, Trophy, X } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useAction, useApi } from '../../lib/hooks';
@@ -17,9 +18,12 @@ const STATUS = { PLANNED: ['Planned', 'green'], DRAFT: ['Not scheduled', 'slate'
 
 export default function Planner() {
   const data = useApi('/plans');
-  const [loc, setLoc] = useState(null);
+  // FR8: arriving from an Assistant answer carries the same place and time; the user reviews them before anything is saved
+  const carried = useLocation().state;
+  const fromA = carried && carried.fromAssistant ? carried : null;
+  const [loc, setLoc] = useState(fromA ? fromA.place : null);
   const now = new Date();
-  const [f, setF] = useState({ title: '', durationMin: 45, earliestStart: toLocalInput(now), latestEnd: toLocalInput(new Date(now.getTime() + 2 * 86400_000)), venueOpen: '', venueClose: '' });
+  const [f, setF] = useState({ title: '', durationMin: 45, earliestStart: fromA ? fromA.earliestStart : toLocalInput(now), latestEnd: fromA ? fromA.latestEnd : toLocalInput(new Date(now.getTime() + 2 * 86400_000)), venueOpen: '', venueClose: '' });
   const [more, setMore] = useState(false);
   const [showPast, setShowPast] = useState(false);
   const [windows, setWindows] = useState({});
@@ -43,6 +47,7 @@ export default function Planner() {
   const past = acts.filter(closed);
   return (
     <Page title="Activity planner" icon={CalendarClock} subtitle="Tell AirEyes what you want to do, and it suggests the times with the cleanest forecast air that fit your schedule.">
+      {fromA && <Alert kind="info" title="Carried over from your Assistant answer">Place: <b>{fromA.place && fromA.place.label}</b>. Time: <b>{fromA.windowText}</b>. Check them, choose what you want to do, then tap "Find the best times". Nothing is saved until you choose a time.</Alert>}
       <div className="grid gap-5 lg:grid-cols-5">
         <Card icon={Plus} title="Plan something new" className="lg:col-span-3">
           <form onSubmit={create} className="space-y-5">

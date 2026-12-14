@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { DEMO_USER, endDemo, isDemo } from './demo';
 import { api, mayHaveSession, refresh, setAccessToken, setSignedOutHandler } from './api';
 
 const AuthCtx = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [ready, setReady] = useState(false);
+  const [user, setUser] = useState(() => (isDemo() ? DEMO_USER : null));
+  const [ready, setReady] = useState(isDemo);
   const [notice, setNotice] = useState('');
   const timer = useRef(null);
 
@@ -30,12 +31,14 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     setSignedOutHandler((e) => signOutLocal(e && e.message ? e.message : 'Your session ended. Please sign in again.'));
+    if (isDemo()) return () => clearTimeout(timer.current); // prototype mode: sample user, no session
     if (!mayHaveSession()) { setReady(true); return () => clearTimeout(timer.current); }
     refresh().then((b) => { setUser(b.user); schedule(b.expiresIn); }).catch(() => {}).finally(() => setReady(true));
     return () => clearTimeout(timer.current);
   }, [schedule, signOutLocal]);
 
   const logout = useCallback(async () => {
+    if (isDemo()) { endDemo(); signOutLocal('You left the prototype. Nothing you did was kept.'); return; }
     try { await api.csrfPost('/auth/logout'); } catch { /* already gone */ }
     signOutLocal('Signed out.');
   }, [signOutLocal]);

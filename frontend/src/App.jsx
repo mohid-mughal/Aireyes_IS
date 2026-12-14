@@ -13,6 +13,8 @@ const Story = lazy(() => import('./pages/patient/Story'));
 const Journal = lazy(() => import('./pages/patient/Journal'));
 const Monitoring = lazy(() => import('./pages/patient/Monitoring'));
 const Assistant = lazy(() => import('./pages/patient/Assistant'));
+const AssistantClassic = lazy(() => import('./pages/patient/AssistantClassic'));
+const More = lazy(() => import('./pages/patient/More'));
 const Planner = lazy(() => import('./pages/patient/Planner'));
 const RoutesPage = lazy(() => import('./pages/patient/Routes'));
 const Community = lazy(() => import('./pages/patient/Community'));
@@ -71,6 +73,8 @@ function AppRoutes() {
           <Route path="journal" element={<Only roles={P}><Journal /></Only>} />
           <Route path="monitoring" element={<Only roles={P}><Monitoring /></Only>} />
           <Route path="assistant" element={<Only roles={P}><Assistant /></Only>} />
+          <Route path="assistant/classic" element={<Only roles={P}><AssistantClassic /></Only>} />
+          <Route path="more" element={<Only roles={P}><More /></Only>} />
           <Route path="planner" element={<Only roles={P}><Planner /></Only>} />
           <Route path="routes" element={<Only roles={P}><RoutesPage /></Only>} />
           <Route path="doctors" element={<Only roles={P}><Doctors /></Only>} />

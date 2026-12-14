@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Activity, ArrowRight, Bookmark, CalendarClock, ChartLine, Check, CircleCheck, Clock, FileText, HeartPulse, KeyRound, MapPin, NotebookPen,
   Route, Sparkles, Stethoscope, Sun, Trash2, Wind, X,
@@ -12,13 +12,17 @@ import { AqiGauge, AqiPill, Alert, Button, Card, Disclaimer, Empty, ErrorNote, F
 import LocationPicker from '../../ui/LocationPicker';
 import { AqiLine } from '../../ui/Charts';
 import { Breeze } from '../../ui/Illustrations';
+import { getLastPlace, setLastPlace } from '../../hci/places';
+import { PresetBar } from '../../hci/ui';
 
 const DISMISS_KEY = 'aireyes.onboarding.dismissed';
 const readDismissed = () => { try { return localStorage.getItem(DISMISS_KEY) === '1'; } catch { return false; } };
 
 export default function Home() {
   const { user } = useAuth();
-  const [loc, setLoc] = useState(null);
+  // Good Defaults (FR10): open on the last place used, or the first saved place
+  const [loc, setLocState] = useState(() => getLastPlace(user.id));
+  const setLoc = (p) => { setLocState(p); setLastPlace(user.id, p); };
   const [days, setDays] = useState('7');
   const [savedVersion, setSavedVersion] = useState(0);
   const p = loc ? qs({ lat: loc.lat, lon: loc.lon }) : null;
@@ -31,8 +35,10 @@ export default function Home() {
   return (
     <Page title={`${greeting()}, ${user.fullName.split(' ')[0]}`} subtitle={`${today}. Here is the air around you, what is coming, and what to do next.`}
       actions={<><Link to="/assistant"><Button kind="secondary" icon={Sparkles}>Ask the assistant</Button></Link><Link to="/journal"><Button icon={NotebookPen}>Log a symptom</Button></Link></>}>
+      <AskCard loc={loc} />
+      <MonitoringExplainer />
       <GettingStarted savedVersion={savedVersion} />
-      <Card icon={MapPin} title="Where are you?" description="Pick a saved place, a city, or use your location.">
+      <Card icon={MapPin} title="Where are you?" description={loc ? `Showing ${loc.label || 'your place'}. Type to change it.` : 'Pick a saved place, a city, or use your location.'}>
         <LocationPicker value={loc} onChange={setLoc} savedVersion={savedVersion} />
       </Card>
       {!loc && (
@@ -67,6 +73,54 @@ export default function Home() {
       )}
       <Disclaimer />
     </Page>
+  );
+}
+
+/** Ask from Home (UR1): one tap on a preset gives an answer on the Assistant screen. */
+function AskCard({ loc }) {
+  const nav = useNavigate();
+  const [q, setQ] = useState('');
+  return (
+    <section className="rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-50 to-white p-5 shadow-soft animate-rise" aria-labelledby="ask-home">
+      <h2 id="ask-home" className="flex items-center gap-2 text-lg font-semibold text-ink"><Sparkles size={20} className="text-brand-700" aria-hidden />Ask AirEyes about the air</h2>
+      <p className="mt-0.5 text-base text-slate-700">Tap a quick question{loc ? <> for <b>{loc.label}</b></> : ''}, or type your own.</p>
+      <div className="mt-3"><PresetBar onPick={(p) => nav('/assistant', { state: { preset: p.id, place: loc || undefined } })} /></div>
+      <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); nav('/assistant', { state: { question: q.trim() || undefined, place: loc || undefined } }); }}>
+        <label htmlFor="home-ask" className="sr-only">Your question</label>
+        <input id="home-ask" value={q} onChange={(e) => setQ(e.target.value)} placeholder="For example: is it okay to walk at 8?" maxLength={1000}
+          className="min-h-12 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-base placeholder:text-slate-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none" />
+        <Button type="submit" size="lg">Ask</Button>
+      </form>
+    </section>
+  );
+}
+
+const MON_KEY = 'aireyes.monitoringExplainer.dismissed';
+/** F9, FR11: say what personal monitoring collects, why, and how to turn it off, before asking for permission. */
+function MonitoringExplainer() {
+  const mon = useApi('/monitoring');
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(MON_KEY) === '1'; } catch { return false; } });
+  if (hidden || !mon.data || mon.data.state === 'ACTIVE' || mon.data.state === 'PAUSED') return null;
+  const hide = () => { setHidden(true); try { localStorage.setItem(MON_KEY, '1'); } catch { /* ignore */ } };
+  return (
+    <section className="rounded-2xl border border-sky-200 bg-sky-50/70 p-5 animate-rise" aria-labelledby="mon-ex">
+      <div className="flex flex-wrap items-start gap-3">
+        <Activity size={22} className="mt-0.5 text-sky-700" aria-hidden />
+        <div className="min-w-0 flex-1 basis-72">
+          <h2 id="mon-ex" className="text-lg font-semibold text-ink">Personal monitoring is off</h2>
+          <dl className="mt-2 grid gap-2 text-base text-slate-800 sm:grid-cols-3">
+            <div><dt className="font-semibold">What it collects</dt><dd>Once an hour, while AirEyes is open, the modelled air quality at your approximate location.</dd></div>
+            <div><dt className="font-semibold">Why</dt><dd>So your Air Story can show the air you breathed when symptoms happened.</dd></div>
+            <div><dt className="font-semibold">How to stop</dt><dd>Pause, delete or turn it off at any time in Personal monitoring or Privacy &amp; data.</dd></div>
+          </dl>
+          <p className="mt-2 text-sm text-slate-600">Everything else, including the Assistant, works without it.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link to="/monitoring"><Button size="lg" icon={Activity}>Review and turn on</Button></Link>
+            <Button kind="secondary" size="lg" onClick={hide}>Not now</Button>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -225,7 +279,7 @@ function GettingStarted({ savedVersion }) {
           const inner = (
             <>
               <span className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-full', ok ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500')}>{ok ? <Check size={16} strokeWidth={3} /> : <Icon size={16} />}</span>
-              <span className="min-w-0"><span className={cx('block text-sm font-medium', ok ? 'text-slate-400 line-through' : 'text-ink')}>{t}</span><span className="block truncate text-xs text-slate-500">{d}</span></span>
+              <span className="min-w-0"><span className={cx('block text-sm font-medium', ok ? 'text-slate-500 line-through' : 'text-ink')}>{t}</span><span className="block truncate text-xs text-slate-500">{d}</span></span>
             </>
           );
           return (

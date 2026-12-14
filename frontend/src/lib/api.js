@@ -7,6 +7,8 @@
  * - On 401 the client refreshes once and retries; if that fails the user is
  *   signed out.
  */
+import { demoRequest, isDemo } from './demo';
+
 let accessToken = null;
 let onSignedOut = () => {};
 let refreshing = null;
@@ -51,6 +53,10 @@ export async function refresh() {
 }
 
 export async function request(method, path, body, opts = {}) {
+  if (isDemo()) {
+    // prototype mode: sample data, no server call (see lib/demo.js)
+    try { return await demoRequest(method, path, body); } catch (e) { throw new ApiError(e.status || 400, { error: { message: e.message, code: e.code } }); }
+  }
   let r = await raw(method, path, body, opts);
   if (r.status === 401 && opts.auth !== false && !opts.noRetry) {
     try { await refresh(); r = await raw(method, path, body, opts); } catch (e) { onSignedOut(e); throw e; }
