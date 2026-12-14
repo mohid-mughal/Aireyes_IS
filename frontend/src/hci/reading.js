@@ -113,7 +113,7 @@ function parseHour(t, now) {
  */
 export function parseQuestion(text, { defaults = {}, saved = [], now = new Date() } = {}) {
   const raw = String(text || '');
-  const t = ` ${raw.toLowerCase().replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ')} `;
+  const t = ` ${raw.toLowerCase().replace(/(\d)\.(\d)/g, '$1_dot_$2').replace(/[?!.,]/g, ' ').replace(/_dot_/g, '.').replace(/\s+/g, ' ')} `;
   const found = {};
 
   // topic check first: say clearly what is not supported (FR6)

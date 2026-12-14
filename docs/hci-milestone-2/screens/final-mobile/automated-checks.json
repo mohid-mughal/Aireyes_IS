@@ -1,0 +1,23 @@
+{
+  "axe-home": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": 18,
+      "sample": [
+        ".py-1",
+        ".bg-brand-50\\/60 > .mt-0\\.5.tabular-nums.text-ink > .ml-0\\.5.text-\\[10px\\].font-normal",
+        ".px-2\\.5.py-2.bg-slate-50\\/60:nth-child(2) > .mt-0\\.5.tabular-nums.text-ink > .ml-0\\.5.text-\\[10px\\].font-normal"
+      ]
+    }
+  ],
+  "t1PresetInteractions": 1,
+  "t1PresetSeconds": 1.854,
+  "axe-assistant": [],
+  "t2CorrectionInteractions": 2,
+  "t3JournalInteractions": 2,
+  "t3PlanInteractions": 1,
+  "axe-more": [],
+  "errors": []
+}
